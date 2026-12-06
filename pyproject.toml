@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vtlolit3r"
+version = "1.0.0"
+description = "Réécrit n'importe quelle skill (yaml, sh, py, SKILL.md) en un seul SKILL.md pour Google AI Edge Gallery"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "VTLO" }]
+
+[project.scripts]
+vtlolit3r = "vtlolit3r.cli:main"
+
+[tool.setuptools]
+packages = ["vtlolit3r"]
+
+[tool.setuptools.package-data]
+vtlolit3r = ["ui/*"]

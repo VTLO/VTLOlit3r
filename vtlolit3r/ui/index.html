@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VTLOlit3r — un seul SKILL.md pour AI Edge Gallery</title>
+<style>
+:root{--y:#f7b731;--c:#62e6f7;--dk:#1d1d1d;--g1:#c4c4c4;--g2:#b3b3b3;--g3:#dadada;--ln:#8c8c8c;--teal:#9fbac2;--tx:#1b1b1b;--mu:#555;--err:#d6264a;--ok:#2f9e44;--warn:#c27b00}
+*{box-sizing:border-box}
+html,body{margin:0;background:#7f7f7f;color:var(--tx);font:14px/1.4 -apple-system,"Helvetica Neue",Arial,"Segoe UI",sans-serif}
+body{min-height:100vh;padding:22px 14px 70px}
+.rig{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:350px 1fr;gap:6px;align-items:start}
+@media(max-width:900px){.rig{grid-template-columns:1fr}}
+.dev{background:var(--g1);border:1px solid #6d6d6d;border-radius:6px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tb{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--g3);border-bottom:1px solid var(--ln);font-weight:700}
+.dev.teal .tb{background:var(--teal)}
+.pwr{width:20px;height:20px;border-radius:50%;background:var(--y);border:1px solid #7d5a00;flex:none}
+.chev{width:22px;height:22px;border:1px solid var(--ln);border-radius:4px;background:var(--g1);font-size:9px;line-height:9px;display:flex;align-items:center;justify-content:center;text-align:center;flex:none}
+.tb .t{flex:1;font-size:15px}.dots:hover{background:var(--y)}.dots{width:24px;height:24px;border-radius:50%;background:#f2f2f2;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:1px;flex:none}
+.body{padding:12px}
+/* écran sombre */
+.disp{background:var(--dk);border-radius:6px;margin:10px;padding:10px 10px 8px;color:var(--y)}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;font:700 16px/1 inherit;font-family:inherit;padding:8px 4px;border-radius:3px;border:2px solid var(--y);background:transparent;color:var(--y);cursor:pointer}
+.tabs button.on{background:var(--y);color:var(--dk)}.tabs button:disabled{opacity:.4;cursor:default}
+canvas#wave{width:100%;height:110px;display:block;margin:6px 0 0}
+.meter{display:flex;align-items:center;gap:8px;margin-top:2px;font-weight:700;font-size:15px}.meter .L{color:var(--c)}.meter .R{color:var(--y)}
+.seg{flex:1;display:flex;gap:2px}.seg i{flex:1;height:10px;background:#3c3c3c;border-radius:1px}.seg i.l.on{background:var(--c)}.seg i.r.on{background:var(--y)}
+.fields{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.fld{background:var(--y);color:var(--dk);font-weight:700;border-radius:3px;padding:5px 10px;font-size:13px}.fld.o{background:transparent;color:var(--y);border:1px solid #444}
+/* boutons */
+.y{background:var(--y);color:var(--dk);border:1px solid #9c6f00;border-radius:3px;font:700 14px/1.2 inherit;font-family:inherit;padding:9px 14px;cursor:pointer}
+.y:hover{filter:brightness(1.07)}.y:disabled{opacity:.45;cursor:not-allowed}
+.n{background:#e6e6e6;color:var(--tx);border:1px solid var(--ln);border-radius:3px;font:600 13px/1.2 inherit;font-family:inherit;padding:8px 12px;cursor:pointer}.n:hover{background:#f1f1f1}
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.src button{text-align:left;display:block;width:100%}.src small{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px}
+.sec{margin-top:14px}.sec h4{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.lead{margin:0 0 12px;color:var(--mu)}
+input[type=text],textarea,select{width:100%;background:#ececec;border:1px solid #333;border-radius:2px;color:#111;padding:7px 8px;font:inherit}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--c)}
+textarea{resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label.l{display:block;margin:12px 0 4px;color:var(--mu);font-size:12px;font-weight:600}
+.hint{color:var(--mu);font-size:12px;margin-top:4px}
+/* potentiomètre */
+.knobs{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap;margin:14px 0 4px}
+.knob{text-align:center;width:104px;user-select:none;touch-action:none}.knob svg{cursor:ns-resize;display:block;margin:0 auto}
+.knob b{display:block;font-size:15px;margin-top:2px}.knob span{display:block;font-size:12px;color:var(--mu)}
+.ctl{display:flex;flex-direction:column;gap:6px;min-width:200px;flex:1}
+/* rack (Mid-Side) */
+.rackhd{display:flex;padding:8px 14px 0;font-weight:700;font-size:15px}.rackhd span:first-child{width:46%}
+.rack{margin:6px 10px 10px;border:1px solid var(--ln);background:var(--g2);border-radius:4px}
+.band{border-bottom:1px solid var(--ln);padding:10px 10px 8px}.band:last-child{border-bottom:0}
+.bt{display:flex;gap:8px;align-items:center}
+.tg{flex:1;min-width:0;text-align:center;font:700 15px/1.2 inherit;font-family:inherit;padding:11px 6px;border-radius:3px;border:1px solid #777;background:#d9d9d9;color:#333;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg.on{background:var(--y);border-color:#9c6f00;color:var(--dk)}
+.sm{width:46px;padding:4px 0;border:1px solid #777;border-radius:3px;background:#e6e6e6;font:700 12px/1 inherit;font-family:inherit;cursor:pointer}.sm.on{background:#bbb}
+.info{font-size:12px;color:var(--mu);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm{width:22px;height:22px;border-radius:4px;border:1px solid #777;background:#e6e6e6;cursor:pointer;flex:none;font-size:12px;line-height:1}.rm:hover{background:#f6c0c8}
+.files{display:none;margin-top:6px;background:#cfcfcf;border-radius:3px;padding:4px 8px}.band.open .files{display:block}
+.f{display:flex;gap:6px;align-items:center;font-size:12px;padding:2px 0}.f span.p{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f .sz{color:var(--mu)}
+.k{font-size:10px;font-weight:700;padding:0 5px;border-radius:2px;border:1px solid #777;background:#eee}.k.skill{background:var(--y)}.k.script{background:var(--c)}
+input[type=checkbox]{accent-color:#c88a00;width:15px;height:15px}
+.rackft{display:flex;gap:6px;padding:0 10px 10px}.rackft button{flex:1}
+.emptyr{padding:18px;text-align:center;color:var(--mu)}
+/* sortie */
+#out{background:var(--dk);color:#e8e8e8;border:0;border-radius:4px;min-height:480px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;tab-size:2}
+.lint{list-style:none;margin:6px 0 0;padding:0}.lint li{padding:4px 0 4px 20px;border-bottom:1px solid #aaa;font-size:13px;position:relative}
+.lint li:before{position:absolute;left:0;font-weight:900}.lint .ok:before{content:"✔";color:var(--ok)}.lint .warn:before{content:"!";color:var(--warn)}.lint .error:before{content:"✘";color:var(--err)}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}@media(max-width:1000px){.two{grid-template-columns:1fr}}
+.stat{display:flex;gap:18px}.stat div{font-size:12px;color:var(--mu)}.stat b{display:block;font-size:22px;color:var(--tx)}
+details{margin-top:12px;background:#d4d4d4;border:1px solid var(--ln);border-radius:4px;padding:8px 10px}summary{cursor:pointer;font-weight:700}details li{font-size:13px;margin:6px 0}
+section{display:none}section.on{display:block}
+#toast{position:fixed;left:50%;bottom:50px;transform:translate(-50%,30px);opacity:0;background:var(--dk);color:var(--y);border-radius:4px;padding:10px 16px;transition:.25s;z-index:30;max-width:90vw;font-weight:600}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast.err{color:#ff8da1}
+dialog{background:var(--g1);border:1px solid #444;border-radius:6px;padding:0;width:min(640px,94vw);color:var(--tx)}dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog .in{padding:12px}.ls{max-height:50vh;overflow:auto;border:1px solid var(--ln);background:#e8e8e8;margin:8px 0}
+.ls div{padding:6px 10px;cursor:pointer;display:flex;gap:8px;border-bottom:1px solid #ccc}.ls div:hover{background:#fff3cf}.ls .sz{margin-left:auto;color:var(--mu);font-size:12px}
+.man{margin:0 0 12px;padding-left:20px}.man li{margin:7px 0}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--dk);color:#aaa;font-size:12px;padding:7px;text-align:center;display:flex;justify-content:center;gap:8px;align-items:center}
+footer svg{width:16px;height:16px}footer b{color:var(--y)}
+</style>
+</head>
+<body>
+<div class="rig">
+
+<!-- RACK DES SOURCES (comme Mid-Side Rack) -->
+<div class="dev">
+  <div class="tb"><i class="pwr"></i><i class="chev">⌃<br>⌄</i><span class="t">Skill Rack</span><i class="dots">•••</i></div>
+  <div class="rackhd"><span>Skill</span><span>Fichiers</span></div>
+  <div class="rack" id="rack"><div class="emptyr">Aucune source. Ajoute des fichiers, un dossier ou lance le scan.</div></div>
+  <div class="rackft"><button class="n" id="bAll">Tout</button><button class="n" id="bNone">Aucun</button><button class="n" id="bClear">Vider</button></div>
+</div>
+
+<!-- DEVICE LIT3R -->
+<div class="dev teal">
+  <div class="tb"><i class="pwr"></i><i class="chev">⌃<br>⌄</i><span class="t">VTLOlit3r</span><i class="dots" id="bHelp" title="Mode d'emploi" style="cursor:pointer;font-weight:900">?</i></div>
+  <div class="disp">
+    <div class="tabs"><button id="p1" class="on">Sources</button><button id="p2">Réglages</button><button id="p3" disabled>SKILL.md</button></div>
+    <canvas id="wave" width="900" height="220"></canvas>
+    <div class="meter"><span class="L">L</span><div class="seg" id="seg"></div><span class="R">R</span></div>
+    <div class="fields"><span class="fld" id="fA">Sources 0</span><span class="fld o" id="fB">Sélection 0</span><span class="fld o" id="fC">Taille 8000 car.</span><span class="fld o" style="margin-left:auto">∇TLO</span></div>
+  </div>
+  <div class="body">
+
+  <!-- 1 SOURCES -->
+  <section id="s1" class="on">
+    <p class="lead">Réécris <b>n'importe quelle skill</b> (SKILL.md, scripts sh/py, yaml, json…) en <b>un seul SKILL.md</b> conforme à Google AI Edge Gallery. Rien n'est scanné tant que tu ne le demandes pas.</p>
+    <div class="src">
+      <button class="y" id="bScan">Scan global<small>~/.agy, ~/.claude, ~/.gemini, ~/.codex…</small></button>
+      <button class="y" id="bFiles">Fichiers<small>.md .sh .py .yaml .json .ps1 .js…</small></button>
+      <button class="y" id="bFolder">Dossier<small>avec ses scripts et références</small></button>
+      <button class="y" id="bZip">Archive .zip<small>lue en mémoire</small></button>
+    </div>
+    <div class="sec"><h4>Chemin sur cette machine</h4>
+      <div class="row"><input type="text" id="path" placeholder="~/mes-skills ou /sdcard/Download/skill.zip" style="flex:1;min-width:200px"><button class="n" id="bBrowse">Parcourir…</button><button class="y" id="bPath">Ajouter</button></div></div>
+    <div class="sec"><h4>Coller du texte</h4>
+      <input type="text" id="pname" placeholder="nom (optionnel) ex. sauvegarde.sh" style="max-width:340px;margin-bottom:6px">
+      <textarea id="ptext" rows="4" placeholder="Colle ici un SKILL.md, un script, un yaml…"></textarea>
+      <div style="margin-top:6px"><button class="y" id="bPaste">Ajouter le texte</button></div></div>
+    <div class="row sec"><button class="y" id="bNext" disabled>Réglages →</button><span class="hint" id="added"></span></div>
+    <input type="file" id="fFiles" multiple hidden><input type="file" id="fFolder" webkitdirectory multiple hidden><input type="file" id="fZip" accept=".zip,application/zip" hidden>
+  </section>
+
+  <!-- 2 RÉGLAGES -->
+  <section id="s2">
+    <div class="knobs">
+      <div class="knob"><svg id="knob" width="96" height="96" viewBox="0 0 96 96"></svg><b id="kv">8000</b><span>Taille (car.)</span></div>
+      <div class="ctl">
+        <div><label class="l" for="name" style="margin-top:0">Nom (kebab-case = nom du dossier)</label><input type="text" id="name" placeholder="ma-skill-unique" autocomplete="off"></div>
+        <div class="row"><div style="flex:1;min-width:130px"><label class="l" style="margin-top:0" for="lang">Langue</label><select id="lang"><option value="fr">Français</option><option value="en">English</option></select></div>
+          <div style="flex:1;min-width:150px"><label class="l" style="margin-top:0" for="code">Annexes de code</label><select id="code"><option value="auto">Automatique</option><option value="full">Tout garder</option><option value="short">Extraits courts</option><option value="none">Aucun code</option></select></div></div>
+      </div>
+    </div>
+    <input type="range" id="budget" min="2000" max="30000" step="500" value="8000" hidden>
+    <label class="l" for="desc">Description (vide = automatique)</label>
+    <textarea id="desc" rows="3" placeholder="Quand le modèle doit activer cette skill…"></textarea>
+    <div class="hint">Le texte est condensé pour tenir dans la taille cible : les annexes de code sont raccourcies en premier.</div>
+    <label class="l"><input type="checkbox" id="hp" checked> Lien du projet dans le gestionnaire de skills</label>
+    <div class="row sec"><button class="n" id="bBack">← Sources</button><button class="y" id="bConv">Convertir →</button></div>
+  </section>
+
+  <!-- 3 RÉSULTAT -->
+  <section id="s3">
+    <div class="two">
+      <div>
+        <div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="n" id="bCopy">Copier</button><button class="n" id="bDl">Télécharger</button></div>
+        <textarea id="out" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <div class="sec" style="margin-top:0"><h4>Conformité Gallery</h4>
+          <div class="stat"><div><b id="stC">0</b>caractères</div><div><b id="stL">0</b>lignes</div><div><b id="stK">0</b>capacité(s)</div></div>
+          <ul class="lint" id="lint"></ul><div class="hint" id="notes"></div></div>
+        <div class="sec"><h4>Enregistrer</h4>
+          <input type="text" id="outdir" placeholder="dossier de sortie">
+          <div class="hint">Écrit dans &lt;dossier&gt;/&lt;nom&gt;/SKILL.md</div>
+          <div class="row" style="margin-top:8px"><button class="y" id="bSave">Enregistrer</button><button class="n" id="bRe">← Réglages</button></div>
+          <div class="hint" id="saved"></div></div>
+        <details><summary>Importer dans AI Edge Gallery</summary><ul>
+          <li><b>Fichier</b> : copie le dossier &lt;nom&gt;/ sur le téléphone (adb push), puis Skills → Gérer → « Importer une skill locale » et choisis le dossier contenant SKILL.md.</li>
+          <li><b>URL</b> : héberge le dossier sur un vrai hébergeur web (GitHub Pages avec un fichier .nojekyll vide, Cloudflare Pages…) et colle l'adresse du SKILL.md.</li>
+          <li>Active « Agent Skills » dans l'écran de chat, puis coche la skill.</li></ul></details>
+      </div>
+    </div>
+  </section>
+  </div>
+</div>
+</div>
+
+<dialog id="guide"><img src="/banner.svg" alt="VTLOlit3r" style="width:100%;display:block">
+  <div class="in"><div class="tb" style="margin:-4px -12px 10px"><i class="pwr"></i><span class="t">Mode d'emploi</span></div>
+  <ol class="man">
+   <li><b>Sources</b> — « Scan global », fichiers, dossier, .zip, chemin sur la machine (bouton Parcourir) ou texte collé. Rien n'est lu tant que tu ne l'as pas demandé.</li>
+   <li><b>Skill Rack</b> (à gauche) — un bouton jaune = skill incluse dans la fusion. <b>S</b> ouvre ses fichiers : décoche ceux à ignorer. ✕ retire la skill.</li>
+   <li><b>Réglages</b> — nom du dossier final (kebab-case), taille cible au potentiomètre (glisse, molette ou double-clic = 8000), langue et annexes de code.</li>
+   <li><b>Convertir</b> — tu obtiens <b>un seul SKILL.md</b>, modifiable, avec le contrôle de conformité Google AI Edge Gallery. Copier, télécharger ou enregistrer.</li>
+   <li><b>Importer dans Gallery</b> — Skills → Gérer → importer le dossier (adb push) ou l'URL du SKILL.md, puis activer « Agent Skills » dans le chat.</li>
+  </ol>
+  <div class="row" style="justify-content:space-between"><span class="hint">Le « ? » du device rouvre ce guide à tout moment.</span><button class="y" id="gOk">Commencer</button></div></div></dialog>
+<dialog id="dlg"><div class="tb"><i class="pwr"></i><span class="t">Parcourir cette machine</span><button class="rm" id="dClose">✕</button></div>
+  <div class="in"><div id="dpath" class="hint"></div><div class="ls" id="dls"></div>
+  <div class="row"><button class="n" id="dUp">↑ Parent</button><button class="y" id="dPick">Choisir ce dossier</button></div></div></dialog>
+<div id="toast"></div>
+<footer><svg viewBox="0 0 24 24" fill="none" stroke="#f7b731" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.5 8.5A5 5 0 1 1 9.5 15.5" stroke-linecap="round"/></svg><span><b>√T|o</b> · copyleft · GPL-3.0 · logiciel libre par VTLO</span></footer>
+
+<script>
+const TOKEN="__TOKEN__";
+const $=s=>document.querySelector(s);
+const SKIP=new Set([".git","node_modules","__pycache__",".venv","venv","dist","build"]);
+const EXT=/\.(md|markdown|txt|sh|bash|zsh|py|ya?ml|json|m?js|cjs|ts|ps1|bat|cmd|toml|html|cfg|ini|rb|pl|lua|csv|xml)$/i;
+let st={units:[]},sel=new Set(),excl={},opened=new Set(),nameEdited=false,curStep=1,lastName="",hasResult=false,ratio=0.35,busy=false;
+
+async function api(p,body){
+  const r=await fetch(p,{method:body===undefined?"GET":"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({error:"réponse invalide"}));
+  if(!r.ok||j.error)throw new Error(j.error||("Erreur "+r.status));
+  return j;
+}
+function toast(m,err){const t=$("#toast");t.textContent=m;t.className="on"+(err?" err":"");clearTimeout(t._h);t._h=setTimeout(()=>t.className="",3600)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function step(n){curStep=n;[1,2,3].forEach(i=>{$("#s"+i).classList.toggle("on",i===n);$("#p"+i).classList.toggle("on",i===n)});$("#p3").disabled=!hasResult;window.scrollTo(0,0)}
+$("#p1").onclick=()=>step(1);
+$("#p2").onclick=()=>{if(!st.units.length)return toast("Ajoute d'abord une source",true);step(2)};
+$("#p3").onclick=()=>{if(hasResult)step(3)};
+
+/* ---- écran : ondes + vumètre ---- */
+const seg=$("#seg");for(let i=0;i<24;i++){const e=document.createElement("i");e.className=i<12?"l":"r";seg.appendChild(e)}
+function meter(r){const n=Math.round(Math.max(0,Math.min(1,r))*12);[...seg.children].forEach((e,i)=>{const d=i<12?11-i:i-12;e.classList.toggle("on",d<n)})}
+function fields(){const picked=st.units.filter(u=>sel.has(u.id)).length;$("#fA").textContent="Sources "+st.units.length;$("#fB").textContent="Sélection "+picked;$("#fC").textContent="Taille "+$("#budget").value+" car.";}
+const cv=$("#wave"),cx=cv.getContext("2d");let ph=0;
+function draw(){
+  const W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);
+  const speed=busy?0.09:0.025,amp=H*0.34;ph+=speed;
+  [["#f7b731",0],["#62e6f7",Math.PI]].forEach(([col,off])=>{
+    cx.beginPath();cx.lineWidth=4;cx.strokeStyle=col;
+    for(let x=0;x<=W;x+=3){const y=H/2+Math.sin(x/W*Math.PI*6+ph+off)*amp;x?cx.lineTo(x,y):cx.moveTo(x,y)}
+    cx.stroke()});
+  meter(busy?0.5+0.5*Math.sin(ph*3):ratio);
+  requestAnimationFrame(draw);
+}
+draw();
+
+/* ---- potentiomètre ---- */
+const K={min:2000,max:30000,step:500};
+function polar(cx0,cy0,r,deg){const a=(deg-90)*Math.PI/180;return[cx0+r*Math.cos(a),cy0+r*Math.sin(a)]}
+function arc(r,a0,a1){const[s,e]=[polar(48,48,r,a0),polar(48,48,r,a1)];return`M${s[0]} ${s[1]}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${e[0]} ${e[1]}`}
+function drawKnob(){
+  const v=+$("#budget").value,t=(v-K.min)/(K.max-K.min),a0=-135,a1=a0+270*t,ang=a1;
+  const [ix,iy]=polar(48,48,14,ang),[ox,oy]=polar(48,48,30,ang);
+  $("#knob").innerHTML=`<path d="${arc(38,-135,135)}" fill="none" stroke="#9a9a9a" stroke-width="4" stroke-linecap="round"/>
+   <path d="${arc(38,-135,Math.max(-134,a1))}" fill="none" stroke="#38c9e0" stroke-width="4" stroke-linecap="round"/>
+   <circle cx="48" cy="48" r="30" fill="#c9c9c9" stroke="#555" stroke-width="1.5"/><line x1="${ix}" y1="${iy}" x2="${ox}" y2="${oy}" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>`;
+  $("#kv").textContent=v;fields();
+}
+function setBudget(v){v=Math.round(Math.max(K.min,Math.min(K.max,v))/K.step)*K.step;$("#budget").value=v;drawKnob()}
+(()=>{const k=$("#knob");let y0=null,v0=0;
+  k.onpointerdown=e=>{y0=e.clientY;v0=+$("#budget").value;k.setPointerCapture(e.pointerId)};
+  k.onpointermove=e=>{if(y0===null)return;setBudget(v0+(y0-e.clientY)*(K.max-K.min)/220)};
+  k.onpointerup=()=>{y0=null};k.ondblclick=()=>setBudget(8000);
+  k.onwheel=e=>{e.preventDefault();setBudget(+$("#budget").value+(e.deltaY<0?1:-1)*K.step)};drawKnob()})();
+
+function setState(s,added){
+  st=s;const ids=new Set(st.units.map(u=>u.id));
+  [...sel].forEach(i=>{if(!ids.has(i))sel.delete(i)});(added||[]).forEach(i=>sel.add(i));
+  if(!$("#outdir").value)$("#outdir").value=st.out||"";
+  renderRack();$("#bNext").disabled=!st.units.length;
+  $("#added").textContent=st.units.length?st.units.length+" source(s) dans le rack":"";
+  autoName();fields();
+}
+async function add(body,label){try{const s=await api("/api/add",body);setState(s,s.added);toast("✔ "+(label||"Source ajoutée"))}catch(e){toast(e.message,true)}}
+
+/* ---- rack des skills ---- */
+function renderRack(){
+  const box=$("#rack");
+  if(!st.units.length){box.innerHTML='<div class="emptyr">Aucune source. Ajoute des fichiers, un dossier ou lance le scan.</div>';return}
+  box.innerHTML=st.units.map(u=>{const ex=excl[u.id]||new Set(),on=sel.has(u.id);
+    return `<div class="band${opened.has(u.id)?" open":""}"><div class="bt"><button class="tg${on?" on":""}" data-su="${u.id}" title="${esc(u.name)}">${esc(u.name)}</button><button class="sm${opened.has(u.id)?" on":""}" data-op="${u.id}" title="Voir les fichiers">S</button><button class="rm" data-rm="${u.id}" title="Retirer">✕</button></div>
+    <div class="info">${u.skill_md?"SKILL.md · ":""}${u.files.length} fichier(s) · ${esc(u.origin)}</div>
+    <div class="files">${u.files.map(f=>`<label class="f"><input type="checkbox" data-sf="${u.id}" data-rel="${esc(f.rel)}" ${ex.has(f.rel)?"":"checked"}><span class="k ${f.kind}">${f.kind}</span><span class="p" title="${esc(f.rel)}">${esc(f.rel)}</span><span class="sz">${f.size}</span></label>`).join("")}</div></div>`}).join("");
+  box.querySelectorAll("[data-su]").forEach(b=>b.onclick=()=>{const i=b.dataset.su;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle("on");autoName();fields()});
+  box.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{const i=b.dataset.op;opened.has(i)?opened.delete(i):opened.add(i);b.classList.toggle("on");b.closest(".band").classList.toggle("open")});
+  box.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>setState(await api("/api/remove",{id:b.dataset.rm})));
+  box.querySelectorAll("[data-sf]").forEach(c=>c.onchange=()=>{const id=c.dataset.sf;excl[id]=excl[id]||new Set();c.checked?excl[id].delete(c.dataset.rel):excl[id].add(c.dataset.rel)});
+}
+function autoName(){if(nameEdited&&$("#name").value)return;const p=st.units.filter(u=>sel.has(u.id));$("#name").value=p.length===1?p[0].name:(p.length?"skill-unique":"")}
+$("#name").oninput=()=>{nameEdited=true};
+$("#bAll").onclick=()=>{st.units.forEach(u=>sel.add(u.id));renderRack();autoName();fields()};
+$("#bNone").onclick=()=>{sel.clear();renderRack();autoName();fields()};
+$("#bClear").onclick=async()=>{sel.clear();excl={};opened.clear();setState(await api("/api/clear",{}))};
+
+/* ---- lecture côté navigateur ---- */
+function okPath(p,size){const parts=p.split("/");if(parts.slice(0,-1).some(x=>SKIP.has(x)))return false;if(size>400000)return false;const b=parts[parts.length-1];return EXT.test(b)||!/\./.test(b)||b==="Makefile"||b==="Dockerfile"}
+async function sendFiles(list,origin){
+  const items=[];let skipped=0;
+  for(const f of list){const path=f.webkitRelativePath||f.name;
+    if(!okPath(path,f.size)){skipped++;continue}
+    if(/\.zip$/i.test(f.name)){await sendZip(f);continue}
+    let text;try{text=await f.text()}catch(e){skipped++;continue}
+    if(text.indexOf("\u0000")>=0){skipped++;continue}
+    items.push({path,text})}
+  let batch=[],size=0,n=0;
+  const flush=async()=>{if(!batch.length)return;const b=batch;batch=[];size=0;n+=b.length;await add({kind:"files",files:b,origin},b.length+" fichier(s) ajouté(s)")};
+  for(const it of items){batch.push(it);size+=it.text.length;if(size>6e6)await flush()}
+  await flush();
+  if(skipped&&n)toast(n+" fichier(s) lus, "+skipped+" ignoré(s) (binaires, trop gros ou hors liste)");
+}
+function b64(buf){let s="",a=new Uint8Array(buf);for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)}
+async function sendZip(f){await add({kind:"zip",name:f.name,b64:b64(await f.arrayBuffer())},"Archive "+f.name+" ajoutée")}
+$("#bScan").onclick=()=>add({kind:"scan"},"Scan terminé");
+$("#bFiles").onclick=()=>$("#fFiles").click();$("#bFolder").onclick=()=>$("#fFolder").click();$("#bZip").onclick=()=>$("#fZip").click();
+$("#fFiles").onchange=async e=>{const l=[...e.target.files];e.target.value="";await sendFiles(l,"fichiers")};
+$("#fFolder").onchange=async e=>{const l=[...e.target.files];e.target.value="";const o=l[0]&&l[0].webkitRelativePath?l[0].webkitRelativePath.split("/")[0]:"dossier";await sendFiles(l,o)};
+$("#fZip").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f)await sendZip(f)};
+$("#bPath").onclick=()=>{const p=$("#path").value.trim();if(!p)return toast("Indique un chemin",true);add({kind:"path",path:p},"Chemin ajouté")};
+$("#path").onkeydown=e=>{if(e.key==="Enter")$("#bPath").click()};
+$("#bPaste").onclick=async()=>{await add({kind:"text",name:$("#pname").value,text:$("#ptext").value},"Texte ajouté");$("#ptext").value=""};
+$("#bNext").onclick=()=>step(2);$("#bBack").onclick=()=>step(1);
+
+/* ---- navigateur de dossiers côté machine ---- */
+let cur="";
+async function ls(p){try{const d=await api("/api/ls?path="+encodeURIComponent(p||""));cur=d.path;$("#dpath").textContent=d.path;$("#dUp").dataset.p=d.parent;
+  $("#dls").innerHTML=d.entries.map(e=>`<div data-n="${esc(e.name)}" data-d="${e.dir?1:0}"><span>${e.dir?"▣":"▤"}</span><span>${esc(e.name)}</span><span class="sz">${e.dir?"":e.size+" o"}</span></div>`).join("")||'<div>Dossier vide</div>';
+  $("#dls").querySelectorAll("[data-n]").forEach(el=>el.onclick=()=>{const full=cur.replace(/[\/\\]$/,"")+(cur.includes("\\")?"\\":"/")+el.dataset.n;
+    if(el.dataset.d==="1")ls(full);else{$("#path").value=full;$("#dlg").close();toast("Fichier choisi : clique sur Ajouter")}})}catch(e){toast(e.message,true)}}
+$("#bBrowse").onclick=()=>{$("#dlg").showModal();ls($("#path").value.trim()||st.home||"~")};
+$("#dClose").onclick=()=>$("#dlg").close();$("#dUp").onclick=e=>ls(e.target.dataset.p);
+$("#dPick").onclick=()=>{$("#path").value=cur;$("#dlg").close();toast("Dossier choisi : clique sur Ajouter")};
+
+/* ---- conversion ---- */
+$("#bConv").onclick=async()=>{
+  const ids=st.units.filter(u=>sel.has(u.id)).map(u=>u.id);
+  if(!ids.length)return toast("Active au moins une skill dans le rack",true);
+  const ex={};Object.keys(excl).forEach(k=>ex[k]=[...excl[k]]);
+  $("#bConv").disabled=true;busy=true;
+  try{
+    const r=await api("/api/convert",{ids,exclude:ex,name:$("#name").value,description:$("#desc").value,lang:$("#lang").value,budget:+$("#budget").value,code:$("#code").value,homepage:$("#hp").checked?st.homepage:""});
+    lastName=r.name;$("#out").value=r.text;showLint(r.lint);
+    $("#stC").textContent=r.stats.chars;$("#stL").textContent=r.stats.lines;$("#stK").textContent=r.stats.caps;
+    $("#notes").innerHTML=r.notes.length?"· "+r.notes.slice(0,8).map(esc).join("<br>· "):"";
+    ratio=Math.min(1,r.stats.chars/(+$("#budget").value||r.stats.chars));$("#saved").textContent="";hasResult=true;step(3);
+  }catch(e){toast(e.message,true)}finally{$("#bConv").disabled=false;busy=false}
+};
+function showLint(l){$("#lint").innerHTML=l.map(i=>`<li class="${i.level}">${esc(i.msg)}</li>`).join("")}
+function curName(){const m=$("#out").value.match(/^name:\s*([^\n]+)/m);return m?m[1].trim().replace(/^["']|["']$/g,""):lastName||"skill"}
+let lt;$("#out").oninput=()=>{clearTimeout(lt);lt=setTimeout(async()=>{try{const t=$("#out").value;const r=await api("/api/lint",{text:t,name:curName(),budget:+$("#budget").value});showLint(r.lint);$("#stC").textContent=t.length;$("#stL").textContent=t.split("\n").length}catch(e){}},350)};
+$("#bRe").onclick=()=>step(2);
+$("#bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#out").value)}catch(e){$("#out").select();document.execCommand("copy")}toast("✔ Copié")};
+$("#bDl").onclick=()=>{const b=new Blob([$("#out").value],{type:"text/markdown"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="SKILL.md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("✔ SKILL.md téléchargé (place-le dans un dossier « "+curName()+" »)")};
+$("#bSave").onclick=async()=>{try{const r=await api("/api/save",{name:curName(),text:$("#out").value,outdir:$("#outdir").value});$("#saved").textContent="✔ "+r.saved;toast("✔ Enregistré")}catch(e){toast(e.message,true)}};
+
+$("#bHelp").onclick=()=>$("#guide").showModal();$("#gOk").onclick=()=>$("#guide").close();
+api("/api/state").then(s=>{setState(s,s.units.map(u=>u.id));$("#guide").showModal()}).catch(e=>toast(e.message,true));
+</script>
+</body>
+</html>
