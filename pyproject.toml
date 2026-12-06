@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vtlolit3r"
 version = "1.0.0"
-description = "Réécrit n'importe quelle skill (yaml, sh, py, SKILL.md) en un seul SKILL.md pour Google AI Edge Gallery"
+description = "Rewrites any skill (yaml, sh, py, SKILL.md) into a single SKILL.md for Google AI Edge Gallery"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "GPL-3.0-or-later" }

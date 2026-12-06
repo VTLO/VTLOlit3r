@@ -1,4 +1,4 @@
-"""Ligne de commande : `vtlolit3r` (interface web par défaut), scan, convert, lint, integrer."""
+"""Command line: `vtlolit3r` (web UI by default), scan, convert, lint, integrate, guide."""
 from __future__ import annotations
 
 import argparse
@@ -13,18 +13,18 @@ from .render import HOMEPAGE
 from .sources import group_units, read_path, scan_global
 from .textutil import slugify
 
-BANNER = "√T|o  VTLOlit3r  —  une skill, un seul SKILL.md, prête pour AI Edge Gallery"
+BANNER = "√T|o  VTLOlit3r  —  one skill, a single SKILL.md, ready for AI Edge Gallery"
 
 AGENT_SKILL = """---
 name: vtlolit3r
-description: Réécrit des skills (SKILL.md, scripts sh/py, yaml…) en un seul SKILL.md conforme à Google AI Edge Gallery. Utiliser quand l'utilisateur veut convertir ou fusionner des skills pour Gallery ou lance /vtlolit3r.
+description: Rewrites skills (SKILL.md, sh/py scripts, yaml…) into a single SKILL.md compliant with Google AI Edge Gallery. Use when the user wants to convert or merge skills for Gallery or runs /vtlolit3r.
 ---
 
 # VTLOlit3r
 
-1. Lance la commande `vtlolit3r` dans le terminal : l'interface web s'ouvre en local.
-2. Si l'utilisateur donne déjà des chemins, lance plutôt `vtlolit3r convert CHEMIN... -n NOM -o DOSSIER`.
-3. Rappelle le chemin du SKILL.md produit et la manière de l'importer dans AI Edge Gallery.
+1. Run `vtlolit3r` in the terminal: the web interface opens locally.
+2. If the user already gives paths, run `vtlolit3r convert PATH... -n NAME -o FOLDER` instead.
+3. Report the path of the produced SKILL.md and how to import it into AI Edge Gallery.
 """
 
 
@@ -40,7 +40,7 @@ def _units_from(paths: list) -> list:
 
 def cmd_web(a) -> int:
     from .server import serve
-    serve(port=a.port, open_browser=not a.no_browser, window=a.fenetre, preload=a.chemins)
+    serve(port=a.port, open_browser=not a.no_browser, window=a.window, preload=a.paths)
     return 0
 
 
@@ -52,7 +52,7 @@ def cmd_guide(a) -> int:
 def cmd_scan(a) -> int:
     found = scan_global()
     if not found:
-        print("Aucune skill trouvée dans les emplacements habituels.")
+        print("No skill found in the usual locations.")
         return 1
     for p in found:
         print(p)
@@ -60,16 +60,16 @@ def cmd_scan(a) -> int:
 
 
 def cmd_convert(a) -> int:
-    units = _units_from(a.chemins)
+    units = _units_from(a.paths)
     if a.only:
         wanted = {slugify(x) for x in a.only.split(",")}
         units = [u for u in units if u.name in wanted]
     if not units:
-        print("Aucune skill à convertir.", file=sys.stderr)
+        print("No skill to convert.", file=sys.stderr)
         return 1
     name = a.name or (units[0].name if len(units) == 1 else "")
     if not name:
-        print("Plusieurs skills : indiquez le nom de la skill unique avec -n NOM.", file=sys.stderr)
+        print("Several skills: give the name of the single skill with -n NAME.", file=sys.stderr)
         return 2
     r = convert(units, name=name, description=a.description or "", lang=a.lang, budget=a.budget,
                 code=a.code, homepage="" if a.no_homepage else (a.homepage or HOMEPAGE))
@@ -79,7 +79,7 @@ def cmd_convert(a) -> int:
     target = os.path.join(folder, "SKILL.md")
     with open(target, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(r["text"])
-    print(f"✔ {target}  ({r['stats']['chars']} caractères, {r['stats']['caps']} capacité(s))")
+    print(f"✔ {target}  ({r['stats']['chars']} characters, {r['stats']['caps']} capabilities)")
     for it in r["lint"]:
         sym = {"ok": "✔", "warn": "!", "error": "✘"}[it["level"]]
         print(f"  {sym} {it['msg']}")
@@ -101,7 +101,7 @@ def cmd_lint(a) -> int:
     return rc
 
 
-def cmd_integrer(a) -> int:
+def cmd_integrate(a) -> int:
     home = os.path.expanduser("~")
     done = 0
     for d in (".agy", ".antigravity", ".gemini", ".claude", ".codex"):
@@ -114,7 +114,7 @@ def cmd_integrer(a) -> int:
             print("✔ " + target)
             done += 1
     if not done:
-        print("Aucun outil IA détecté (agy, gemini, claude, codex).")
+        print("No AI tool detected (agy, gemini, claude, codex).")
     return 0
 
 
@@ -123,50 +123,50 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"VTLOlit3r {__version__}")
     sub = p.add_subparsers(dest="cmd")
 
-    w = sub.add_parser("web", help="lancer l'interface web (par défaut)")
-    w.add_argument("chemins", nargs="*", help="fichiers/dossiers à précharger")
+    w = sub.add_parser("web", help="start the web interface (default)")
+    w.add_argument("paths", nargs="*", help="files/folders to preload")
     w.add_argument("--port", type=int, default=0)
-    w.add_argument("--no-browser", action="store_true", help="ne pas ouvrir le navigateur")
-    w.add_argument("--fenetre", action="store_true", help="fenêtre native (pywebview requis)")
+    w.add_argument("--no-browser", action="store_true", help="do not open the browser")
+    w.add_argument("--window", action="store_true", help="native window (requires pywebview)")
     w.set_defaults(fn=cmd_web)
 
-    g = sub.add_parser("guide", help="afficher le mode d'emploi")
+    g = sub.add_parser("guide", help="show the user guide")
     g.set_defaults(fn=cmd_guide)
 
-    s = sub.add_parser("scan", help="lister les skills trouvées sur la machine")
+    s = sub.add_parser("scan", help="list skills found on this machine")
     s.set_defaults(fn=cmd_scan)
 
-    c = sub.add_parser("convert", help="convertir en terminal vers un SKILL.md unique")
-    c.add_argument("chemins", nargs="+", help="fichiers, dossiers ou .zip")
-    c.add_argument("-n", "--name", help="nom de la skill finale (kebab-case)")
-    c.add_argument("-o", "--out", default="./sortie", help="dossier de sortie (défaut : ./sortie)")
-    c.add_argument("--only", help="noms de skills à garder, séparés par des virgules")
-    c.add_argument("--description", help="description imposée")
-    c.add_argument("--lang", choices=["fr", "en"], default="fr")
-    c.add_argument("--budget", type=int, default=8000, help="taille cible en caractères (0 = illimité)")
-    c.add_argument("--code", choices=["auto", "full", "short", "none"], default="auto", help="annexes de code")
-    c.add_argument("--homepage", help="URL affichée dans le gestionnaire de skills")
+    c = sub.add_parser("convert", help="convert from the terminal into a single SKILL.md")
+    c.add_argument("paths", nargs="+", help="files, folders or .zip")
+    c.add_argument("-n", "--name", help="name of the final skill (kebab-case)")
+    c.add_argument("-o", "--out", default="./output", help="output folder (default: ./output)")
+    c.add_argument("--only", help="skill names to keep, comma-separated")
+    c.add_argument("--description", help="force the description")
+    c.add_argument("--lang", choices=["en", "fr"], default="en")
+    c.add_argument("--budget", type=int, default=8000, help="target size in characters (0 = unlimited)")
+    c.add_argument("--code", choices=["auto", "full", "short", "none"], default="auto", help="code appendices")
+    c.add_argument("--homepage", help="URL shown in the skill manager")
     c.add_argument("--no-homepage", action="store_true")
     c.set_defaults(fn=cmd_convert)
 
-    l = sub.add_parser("lint", help="vérifier la conformité d'un SKILL.md")
+    l = sub.add_parser("lint", help="check a SKILL.md for compliance")
     l.add_argument("fichiers", nargs="+")
     l.add_argument("--budget", type=int, default=8000)
     l.set_defaults(fn=cmd_lint)
 
-    i = sub.add_parser("integrer", help="ajouter /vtlolit3r aux outils IA détectés")
-    i.set_defaults(fn=cmd_integrer)
+    i = sub.add_parser("integrate", help="add /vtlolit3r to detected AI tools")
+    i.set_defaults(fn=cmd_integrate)
     return p
 
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     p = build_parser()
-    if not argv or argv[0] not in {"web", "guide", "scan", "convert", "lint", "integrer", "-h", "--help", "--version"}:
+    if not argv or argv[0] not in {"web", "guide", "scan", "convert", "lint", "integrate", "-h", "--help", "--version"}:
         argv = ["web"] + argv
     a = p.parse_args(argv)
     try:
         return a.fn(a)
     except (FileNotFoundError, ValueError) as e:
-        print(f"Erreur : {e}", file=sys.stderr)
+        print(f"Error: {e}", file=sys.stderr)
         return 1

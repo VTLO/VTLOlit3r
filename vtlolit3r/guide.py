@@ -1,15 +1,15 @@
-"""Mode d'emploi affiché au lancement (terminal)."""
+"""User guide shown at launch (terminal)."""
 
 TERMINAL = """\
-  ┌─ MODE D'EMPLOI ─────────────────────────────────────────────────────┐
-  │ 1. SOURCES   Scan global, fichiers, dossier, .zip, chemin ou texte  │
-  │              collé : rien n'est lu tant que tu ne l'as pas demandé. │
-  │ 2. RACK      Bouton jaune = skill incluse. « S » = voir ses         │
-  │              fichiers et décocher ceux à ignorer.                   │
-  │ 3. RÉGLAGES  Nom du dossier final, taille cible (potentiomètre),    │
-  │              langue, annexes de code.                               │
-  │ 4. CONVERTIR Un seul SKILL.md + contrôle de conformité Gallery.     │
-  │ 5. IMPORTER  Skills → Gérer → Importer (dossier local ou URL),      │
-  │              puis activer « Agent Skills » dans le chat.            │
+  ┌─ USER GUIDE ────────────────────────────────────────────────────────┐
+  │ 1. SOURCES   Global scan, files, folder, .zip, path or pasted text: │
+  │              nothing is read until you ask for it.                  │
+  │ 2. RACK      Yellow button = skill included. "S" = show its files   │
+  │              and untick the ones to ignore.                         │
+  │ 3. SETTINGS  Final folder name, target size (knob), language,       │
+  │              code appendices.                                       │
+  │ 4. CONVERT   One single SKILL.md + Gallery compliance check.        │
+  │ 5. IMPORT    Skills > Manage > Import (local folder or URL), then   │
+  │              turn on "Agent Skills" in the chat.                    │
   └──────────────────────────────────────────────────────────────────────┘
 """

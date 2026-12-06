@@ -1,0 +1,9 @@
+name: Release pipeline
+description: Prepares a release: tests, changelog, tag.
+steps:
+  - name: Run the tests
+    run: pytest -q
+  - name: Generate the changelog
+    run: git log --oneline $LAST_TAG..HEAD > CHANGELOG.tmp
+  - name: Create the tag
+    run: git tag -a "v$VERSION" -m "release $VERSION"

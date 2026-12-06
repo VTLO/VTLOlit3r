@@ -1,4 +1,4 @@
-"""Assemblage d'un SKILL.md unique conforme au format AI Edge Gallery (skill texte)."""
+"""Assembly of a single SKILL.md compliant with the AI Edge Gallery text-skill format."""
 from __future__ import annotations
 
 import re
@@ -32,7 +32,7 @@ T = {
     },
     "en": {
         "role": "Role",
-        "role_txt": ("You are an on-device assistant with no terminal or file access. This skill bundles {n} capability(ies). "
+        "role_txt": ("You are an on-device assistant with no terminal or file access. This skill bundles {n} capabilities. "
                      "Pick the one matching the request, follow its procedure step by step and keep answers concise. "
                      "When a command or script is needed, hand it to the user in a code block instead of pretending to run it."),
         "caps": "Capabilities",
@@ -53,7 +53,7 @@ T = {
     },
 }
 
-# (lignes max par annexe, lignes max par référence)
+# (max lines per appendix, max lines per reference)
 LEVELS = [(150, 80), (30, 40), (12, 0), (0, 0), (0, 0)]
 
 
@@ -97,22 +97,22 @@ def render_cap(cap: Cap, idx: int, multi: bool, level: int, lang: str, code: str
     out = []
     if multi:
         out.append(f"## {idx}. {cap.title}")
-    out.append(f"**{t['when']} :** {cap.description}")
+    out.append(f"**{t['when']}:** {cap.description}")
     inputs = list(cap.inputs) + [f"{t['env']} `{e}`" for e in cap.env]
     if inputs:
-        out.append(f"**{t['inputs']} :**\n" + "\n".join(f"- {x}" for x in inputs[: (6 if level >= 4 else 20)]))
+        out.append(f"**{t['inputs']}:**\n" + "\n".join(f"- {x}" for x in inputs[: (6 if level >= 4 else 20)]))
     if cap.deps:
-        out.append(f"**{t['deps']} :** " + ", ".join(f"`{d}`" for d in cap.deps))
+        out.append(f"**{t['deps']}:** " + ", ".join(f"`{d}`" for d in cap.deps))
     if cap.body:
         body = demote(cap.body, 1 if multi else 0)
         if level >= 4 and len(body) > 1800:
             body = body[:1800].rsplit("\n", 1)[0] + "\n…"
-            notes.append(f"{cap.title}: instructions tronquées")
-        out.append(f"**{t['proc']} :**\n\n{body}" if not body.lstrip().startswith("#") else body)
+            notes.append(f"{cap.title}: instructions truncated")
+        out.append(f"**{t['proc']}:**\n\n{body}" if not body.lstrip().startswith("#") else body)
     if cap.steps and (not cap.body or level <= 3):
         steps = cap.steps[: (10 if level >= 4 else 30)]
         label = t["steps"] if cap.body else t["proc"]
-        out.append(f"**{label} :**\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1)))
+        out.append(f"**{label}:**\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1)))
     if cap.blocks and nb > 0:
         parts = []
         for rel, lg, text in cap.blocks:
@@ -121,9 +121,9 @@ def render_cap(cap: Cap, idx: int, multi: bool, level: int, lang: str, code: str
                 notes.append(f"{rel}: " + t["cut"].format(k=cut))
                 shown += f"\n# … ({t['cut'].format(k=cut)})" if lg in ("bash", "python", "yaml", "toml", "ini", "ruby", "perl") else f"\n// … ({t['cut'].format(k=cut)})"
             parts.append(f"{t['annex_item']} `{rel}`\n{fence(shown, lg)}")
-        out.append(f"**{t['annex']} :**\n\n" + "\n\n".join(parts))
+        out.append(f"**{t['annex']}:**\n\n" + "\n\n".join(parts))
     elif cap.blocks:
-        notes.append(f"{cap.title}: annexes de code retirées ({len(cap.blocks)})")
+        notes.append(f"{cap.title}: code appendices removed ({len(cap.blocks)})")
     if cap.refs and nr > 0:
         parts = []
         for rel, md in cap.refs:
@@ -131,19 +131,19 @@ def render_cap(cap: Cap, idx: int, multi: bool, level: int, lang: str, code: str
             if cut:
                 notes.append(f"{rel}: " + t["cut"].format(k=cut))
             parts.append(f"{t['annex_item']} `{rel}`\n\n{shown}")
-        out.append(f"**{t['refs']} :**\n\n" + "\n\n".join(parts))
+        out.append(f"**{t['refs']}:**\n\n" + "\n\n".join(parts))
     elif cap.refs and nr == 0 and level == 2:
         heads = []
         for rel, md in cap.refs:
             hs = [m.group(1).strip() for m in re.finditer(r"^#{1,4}\s+(.+)$", md, re.M)][:8]
             heads.append(f"`{rel}`" + (" : " + " / ".join(hs) if hs else ""))
-        out.append(f"**{t['refs']} :** " + " ; ".join(heads))
+        out.append(f"**{t['refs']}:** " + " ; ".join(heads))
     return "\n\n".join(out)
 
 
-def compose(caps: list, name: str = "", description: str = "", lang: str = "fr", budget: int = 8000,
+def compose(caps: list, name: str = "", description: str = "", lang: str = "en", budget: int = 8000,
             code: str = "auto", homepage: str = HOMEPAGE) -> dict:
-    lang = lang if lang in T else "fr"
+    lang = lang if lang in T else "en"
     t = T[lang]
     multi = len(caps) > 1
     name = slugify(name) if name else (slugify(caps[0].name) if caps else "skill")

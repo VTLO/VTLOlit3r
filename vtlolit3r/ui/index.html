@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VTLOlit3r — un seul SKILL.md pour AI Edge Gallery</title>
+<title>VTLOlit3r — one SKILL.md for AI Edge Gallery</title>
 <style>
 :root{--y:#f7b731;--c:#62e6f7;--dk:#1d1d1d;--g1:#c4c4c4;--g2:#b3b3b3;--g3:#dadada;--ln:#8c8c8c;--teal:#9fbac2;--tx:#1b1b1b;--mu:#555;--err:#d6264a;--ok:#2f9e44;--warn:#c27b00}
 *{box-sizing:border-box}
@@ -18,7 +18,7 @@ body{min-height:100vh;padding:22px 14px 70px}
 .chev{width:22px;height:22px;border:1px solid var(--ln);border-radius:4px;background:var(--g1);font-size:9px;line-height:9px;display:flex;align-items:center;justify-content:center;text-align:center;flex:none}
 .tb .t{flex:1;font-size:15px}.dots:hover{background:var(--y)}.dots{width:24px;height:24px;border-radius:50%;background:#f2f2f2;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:1px;flex:none}
 .body{padding:12px}
-/* écran sombre */
+/* dark display */
 .disp{background:var(--dk);border-radius:6px;margin:10px;padding:10px 10px 8px;color:var(--y)}
 .tabs{display:flex;gap:6px}
 .tabs button{flex:1;font:700 16px/1 inherit;font-family:inherit;padding:8px 4px;border-radius:3px;border:2px solid var(--y);background:transparent;color:var(--y);cursor:pointer}
@@ -28,7 +28,7 @@ canvas#wave{width:100%;height:110px;display:block;margin:6px 0 0}
 .seg{flex:1;display:flex;gap:2px}.seg i{flex:1;height:10px;background:#3c3c3c;border-radius:1px}.seg i.l.on{background:var(--c)}.seg i.r.on{background:var(--y)}
 .fields{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .fld{background:var(--y);color:var(--dk);font-weight:700;border-radius:3px;padding:5px 10px;font-size:13px}.fld.o{background:transparent;color:var(--y);border:1px solid #444}
-/* boutons */
+/* buttons */
 .y{background:var(--y);color:var(--dk);border:1px solid #9c6f00;border-radius:3px;font:700 14px/1.2 inherit;font-family:inherit;padding:9px 14px;cursor:pointer}
 .y:hover{filter:brightness(1.07)}.y:disabled{opacity:.45;cursor:not-allowed}
 .n{background:#e6e6e6;color:var(--tx);border:1px solid var(--ln);border-radius:3px;font:600 13px/1.2 inherit;font-family:inherit;padding:8px 12px;cursor:pointer}.n:hover{background:#f1f1f1}
@@ -42,12 +42,12 @@ textarea{resize:vertical}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 label.l{display:block;margin:12px 0 4px;color:var(--mu);font-size:12px;font-weight:600}
 .hint{color:var(--mu);font-size:12px;margin-top:4px}
-/* potentiomètre */
+/* knob */
 .knobs{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap;margin:14px 0 4px}
 .knob{text-align:center;width:104px;user-select:none;touch-action:none}.knob svg{cursor:ns-resize;display:block;margin:0 auto}
 .knob b{display:block;font-size:15px;margin-top:2px}.knob span{display:block;font-size:12px;color:var(--mu)}
 .ctl{display:flex;flex-direction:column;gap:6px;min-width:200px;flex:1}
-/* rack (Mid-Side) */
+/* rack */
 .rackhd{display:flex;padding:8px 14px 0;font-weight:700;font-size:15px}.rackhd span:first-child{width:46%}
 .rack{margin:6px 10px 10px;border:1px solid var(--ln);background:var(--g2);border-radius:4px}
 .band{border-bottom:1px solid var(--ln);padding:10px 10px 8px}.band:last-child{border-bottom:0}
@@ -63,7 +63,7 @@ label.l{display:block;margin:12px 0 4px;color:var(--mu);font-size:12px;font-weig
 input[type=checkbox]{accent-color:#c88a00;width:15px;height:15px}
 .rackft{display:flex;gap:6px;padding:0 10px 10px}.rackft button{flex:1}
 .emptyr{padding:18px;text-align:center;color:var(--mu)}
-/* sortie */
+/* output */
 #out{background:var(--dk);color:#e8e8e8;border:0;border-radius:4px;min-height:480px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;tab-size:2}
 .lint{list-style:none;margin:6px 0 0;padding:0}.lint li{padding:4px 0 4px 20px;border-bottom:1px solid #aaa;font-size:13px;position:relative}
 .lint li:before{position:absolute;left:0;font-weight:900}.lint .ok:before{content:"✔";color:var(--ok)}.lint .warn:before{content:"!";color:var(--warn)}.lint .error:before{content:"✘";color:var(--err)}
@@ -87,79 +87,79 @@ footer svg{width:16px;height:16px}footer b{color:var(--y)}
 <!-- RACK DES SOURCES (comme Mid-Side Rack) -->
 <div class="dev">
   <div class="tb"><i class="pwr"></i><i class="chev">⌃<br>⌄</i><span class="t">Skill Rack</span><i class="dots">•••</i></div>
-  <div class="rackhd"><span>Skill</span><span>Fichiers</span></div>
-  <div class="rack" id="rack"><div class="emptyr">Aucune source. Ajoute des fichiers, un dossier ou lance le scan.</div></div>
-  <div class="rackft"><button class="n" id="bAll">Tout</button><button class="n" id="bNone">Aucun</button><button class="n" id="bClear">Vider</button></div>
+  <div class="rackhd"><span>Skill</span><span>Files</span></div>
+  <div class="rack" id="rack"><div class="emptyr">No source yet. Add files, a folder or run the scan.</div></div>
+  <div class="rackft"><button class="n" id="bAll">All</button><button class="n" id="bNone">None</button><button class="n" id="bClear">Clear</button></div>
 </div>
 
 <!-- DEVICE LIT3R -->
 <div class="dev teal">
-  <div class="tb"><i class="pwr"></i><i class="chev">⌃<br>⌄</i><span class="t">VTLOlit3r</span><i class="dots" id="bHelp" title="Mode d'emploi" style="cursor:pointer;font-weight:900">?</i></div>
+  <div class="tb"><i class="pwr"></i><i class="chev">⌃<br>⌄</i><span class="t">VTLOlit3r</span><i class="dots" id="bHelp" title="User guide" style="cursor:pointer;font-weight:900">?</i></div>
   <div class="disp">
-    <div class="tabs"><button id="p1" class="on">Sources</button><button id="p2">Réglages</button><button id="p3" disabled>SKILL.md</button></div>
+    <div class="tabs"><button id="p1" class="on">Sources</button><button id="p2">Settings</button><button id="p3" disabled>SKILL.md</button></div>
     <canvas id="wave" width="900" height="220"></canvas>
     <div class="meter"><span class="L">L</span><div class="seg" id="seg"></div><span class="R">R</span></div>
-    <div class="fields"><span class="fld" id="fA">Sources 0</span><span class="fld o" id="fB">Sélection 0</span><span class="fld o" id="fC">Taille 8000 car.</span><span class="fld o" style="margin-left:auto">∇TLO</span></div>
+    <div class="fields"><span class="fld" id="fA">Sources 0</span><span class="fld o" id="fB">Selected 0</span><span class="fld o" id="fC">Size 8000 chars</span><span class="fld o" style="margin-left:auto">∇TLO</span></div>
   </div>
   <div class="body">
 
   <!-- 1 SOURCES -->
   <section id="s1" class="on">
-    <p class="lead">Réécris <b>n'importe quelle skill</b> (SKILL.md, scripts sh/py, yaml, json…) en <b>un seul SKILL.md</b> conforme à Google AI Edge Gallery. Rien n'est scanné tant que tu ne le demandes pas.</p>
+    <p class="lead">Rewrite <b>any skill</b> (SKILL.md, sh/py scripts, yaml, json…) into <b>a single SKILL.md</b> compliant with Google AI Edge Gallery. Nothing is scanned until you ask for it.</p>
     <div class="src">
-      <button class="y" id="bScan">Scan global<small>~/.agy, ~/.claude, ~/.gemini, ~/.codex…</small></button>
-      <button class="y" id="bFiles">Fichiers<small>.md .sh .py .yaml .json .ps1 .js…</small></button>
-      <button class="y" id="bFolder">Dossier<small>avec ses scripts et références</small></button>
-      <button class="y" id="bZip">Archive .zip<small>lue en mémoire</small></button>
+      <button class="y" id="bScan">Global scan<small>~/.agy, ~/.claude, ~/.gemini, ~/.codex…</small></button>
+      <button class="y" id="bFiles">Files<small>.md .sh .py .yaml .json .ps1 .js…</small></button>
+      <button class="y" id="bFolder">Folder<small>with its scripts and references</small></button>
+      <button class="y" id="bZip">.zip archive<small>read in memory</small></button>
     </div>
-    <div class="sec"><h4>Chemin sur cette machine</h4>
-      <div class="row"><input type="text" id="path" placeholder="~/mes-skills ou /sdcard/Download/skill.zip" style="flex:1;min-width:200px"><button class="n" id="bBrowse">Parcourir…</button><button class="y" id="bPath">Ajouter</button></div></div>
-    <div class="sec"><h4>Coller du texte</h4>
-      <input type="text" id="pname" placeholder="nom (optionnel) ex. sauvegarde.sh" style="max-width:340px;margin-bottom:6px">
-      <textarea id="ptext" rows="4" placeholder="Colle ici un SKILL.md, un script, un yaml…"></textarea>
-      <div style="margin-top:6px"><button class="y" id="bPaste">Ajouter le texte</button></div></div>
-    <div class="row sec"><button class="y" id="bNext" disabled>Réglages →</button><span class="hint" id="added"></span></div>
+    <div class="sec"><h4>Path on this machine</h4>
+      <div class="row"><input type="text" id="path" placeholder="~/my-skills or /sdcard/Download/skill.zip" style="flex:1;min-width:200px"><button class="n" id="bBrowse">Browse…</button><button class="y" id="bPath">Add</button></div></div>
+    <div class="sec"><h4>Paste text</h4>
+      <input type="text" id="pname" placeholder="name (optional) e.g. backup.sh" style="max-width:340px;margin-bottom:6px">
+      <textarea id="ptext" rows="4" placeholder="Paste a SKILL.md, a script, a yaml…"></textarea>
+      <div style="margin-top:6px"><button class="y" id="bPaste">Add text</button></div></div>
+    <div class="row sec"><button class="y" id="bNext" disabled>Settings →</button><span class="hint" id="added"></span></div>
     <input type="file" id="fFiles" multiple hidden><input type="file" id="fFolder" webkitdirectory multiple hidden><input type="file" id="fZip" accept=".zip,application/zip" hidden>
   </section>
 
-  <!-- 2 RÉGLAGES -->
+  <!-- 2 SETTINGS -->
   <section id="s2">
     <div class="knobs">
-      <div class="knob"><svg id="knob" width="96" height="96" viewBox="0 0 96 96"></svg><b id="kv">8000</b><span>Taille (car.)</span></div>
+      <div class="knob"><svg id="knob" width="96" height="96" viewBox="0 0 96 96"></svg><b id="kv">8000</b><span>Size (chars)</span></div>
       <div class="ctl">
-        <div><label class="l" for="name" style="margin-top:0">Nom (kebab-case = nom du dossier)</label><input type="text" id="name" placeholder="ma-skill-unique" autocomplete="off"></div>
-        <div class="row"><div style="flex:1;min-width:130px"><label class="l" style="margin-top:0" for="lang">Langue</label><select id="lang"><option value="fr">Français</option><option value="en">English</option></select></div>
-          <div style="flex:1;min-width:150px"><label class="l" style="margin-top:0" for="code">Annexes de code</label><select id="code"><option value="auto">Automatique</option><option value="full">Tout garder</option><option value="short">Extraits courts</option><option value="none">Aucun code</option></select></div></div>
+        <div><label class="l" for="name" style="margin-top:0">Name (kebab-case = folder name)</label><input type="text" id="name" placeholder="my-single-skill" autocomplete="off"></div>
+        <div class="row"><div style="flex:1;min-width:130px"><label class="l" style="margin-top:0" for="lang">Language</label><select id="lang"><option value="en">English</option><option value="fr">Français</option></select></div>
+          <div style="flex:1;min-width:150px"><label class="l" style="margin-top:0" for="code">Code appendices</label><select id="code"><option value="auto">Automatic</option><option value="full">Keep everything</option><option value="short">Short excerpts</option><option value="none">No code</option></select></div></div>
       </div>
     </div>
     <input type="range" id="budget" min="2000" max="30000" step="500" value="8000" hidden>
-    <label class="l" for="desc">Description (vide = automatique)</label>
-    <textarea id="desc" rows="3" placeholder="Quand le modèle doit activer cette skill…"></textarea>
-    <div class="hint">Le texte est condensé pour tenir dans la taille cible : les annexes de code sont raccourcies en premier.</div>
-    <label class="l"><input type="checkbox" id="hp" checked> Lien du projet dans le gestionnaire de skills</label>
-    <div class="row sec"><button class="n" id="bBack">← Sources</button><button class="y" id="bConv">Convertir →</button></div>
+    <label class="l" for="desc">Description (empty = automatic)</label>
+    <textarea id="desc" rows="3" placeholder="When the model should activate this skill…"></textarea>
+    <div class="hint">The text is condensed to fit the target size: code appendices are shortened first.</div>
+    <label class="l"><input type="checkbox" id="hp" checked> Project link in the skill manager</label>
+    <div class="row sec"><button class="n" id="bBack">← Sources</button><button class="y" id="bConv">Convert →</button></div>
   </section>
 
-  <!-- 3 RÉSULTAT -->
+  <!-- 3 RESULT -->
   <section id="s3">
     <div class="two">
       <div>
-        <div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="n" id="bCopy">Copier</button><button class="n" id="bDl">Télécharger</button></div>
+        <div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="n" id="bCopy">Copy</button><button class="n" id="bDl">Download</button></div>
         <textarea id="out" spellcheck="false"></textarea>
       </div>
       <div>
-        <div class="sec" style="margin-top:0"><h4>Conformité Gallery</h4>
-          <div class="stat"><div><b id="stC">0</b>caractères</div><div><b id="stL">0</b>lignes</div><div><b id="stK">0</b>capacité(s)</div></div>
+        <div class="sec" style="margin-top:0"><h4>Gallery compliance</h4>
+          <div class="stat"><div><b id="stC">0</b>characters</div><div><b id="stL">0</b>lines</div><div><b id="stK">0</b>capabilities</div></div>
           <ul class="lint" id="lint"></ul><div class="hint" id="notes"></div></div>
-        <div class="sec"><h4>Enregistrer</h4>
-          <input type="text" id="outdir" placeholder="dossier de sortie">
-          <div class="hint">Écrit dans &lt;dossier&gt;/&lt;nom&gt;/SKILL.md</div>
-          <div class="row" style="margin-top:8px"><button class="y" id="bSave">Enregistrer</button><button class="n" id="bRe">← Réglages</button></div>
+        <div class="sec"><h4>Save</h4>
+          <input type="text" id="outdir" placeholder="output folder">
+          <div class="hint">Writes to &lt;folder&gt;/&lt;name&gt;/SKILL.md</div>
+          <div class="row" style="margin-top:8px"><button class="y" id="bSave">Save</button><button class="n" id="bRe">← Settings</button></div>
           <div class="hint" id="saved"></div></div>
-        <details><summary>Importer dans AI Edge Gallery</summary><ul>
-          <li><b>Fichier</b> : copie le dossier &lt;nom&gt;/ sur le téléphone (adb push), puis Skills → Gérer → « Importer une skill locale » et choisis le dossier contenant SKILL.md.</li>
-          <li><b>URL</b> : héberge le dossier sur un vrai hébergeur web (GitHub Pages avec un fichier .nojekyll vide, Cloudflare Pages…) et colle l'adresse du SKILL.md.</li>
-          <li>Active « Agent Skills » dans l'écran de chat, puis coche la skill.</li></ul></details>
+        <details><summary>Import into AI Edge Gallery</summary><ul>
+          <li><b>File</b>: copy the &lt;name&gt;/ folder to the phone (adb push), then Skills → Manage → “Import local skill” and pick the folder containing SKILL.md.</li>
+          <li><b>URL</b>: host the folder on a real web host (GitHub Pages with an empty .nojekyll file, Cloudflare Pages…) and paste the SKILL.md address.</li>
+          <li>Turn on “Agent Skills” in the chat screen, then tick the skill.</li></ul></details>
       </div>
     </div>
   </section>
@@ -168,20 +168,20 @@ footer svg{width:16px;height:16px}footer b{color:var(--y)}
 </div>
 
 <dialog id="guide"><img src="/banner.svg" alt="VTLOlit3r" style="width:100%;display:block">
-  <div class="in"><div class="tb" style="margin:-4px -12px 10px"><i class="pwr"></i><span class="t">Mode d'emploi</span></div>
+  <div class="in"><div class="tb" style="margin:-4px -12px 10px"><i class="pwr"></i><span class="t">User guide</span></div>
   <ol class="man">
-   <li><b>Sources</b> — « Scan global », fichiers, dossier, .zip, chemin sur la machine (bouton Parcourir) ou texte collé. Rien n'est lu tant que tu ne l'as pas demandé.</li>
-   <li><b>Skill Rack</b> (à gauche) — un bouton jaune = skill incluse dans la fusion. <b>S</b> ouvre ses fichiers : décoche ceux à ignorer. ✕ retire la skill.</li>
-   <li><b>Réglages</b> — nom du dossier final (kebab-case), taille cible au potentiomètre (glisse, molette ou double-clic = 8000), langue et annexes de code.</li>
-   <li><b>Convertir</b> — tu obtiens <b>un seul SKILL.md</b>, modifiable, avec le contrôle de conformité Google AI Edge Gallery. Copier, télécharger ou enregistrer.</li>
-   <li><b>Importer dans Gallery</b> — Skills → Gérer → importer le dossier (adb push) ou l'URL du SKILL.md, puis activer « Agent Skills » dans le chat.</li>
+   <li><b>Sources</b> — “Global scan”, files, folder, .zip, a path on this machine (Browse button) or pasted text. Nothing is read until you ask.</li>
+   <li><b>Skill Rack</b> (left) — a yellow button = skill included in the merge. <b>S</b> opens its files: untick the ones to ignore. ✕ removes the skill.</li>
+   <li><b>Settings</b> — final folder name (kebab-case), target size on the knob (drag, wheel or double-click = 8000), language and code appendices.</li>
+   <li><b>Convert</b> — you get <b>a single SKILL.md</b>, editable, with the Google AI Edge Gallery compliance check. Copy, download or save.</li>
+   <li><b>Import into Gallery</b> — Skills → Manage → import the folder (adb push) or the SKILL.md URL, then turn on “Agent Skills” in the chat.</li>
   </ol>
-  <div class="row" style="justify-content:space-between"><span class="hint">Le « ? » du device rouvre ce guide à tout moment.</span><button class="y" id="gOk">Commencer</button></div></div></dialog>
-<dialog id="dlg"><div class="tb"><i class="pwr"></i><span class="t">Parcourir cette machine</span><button class="rm" id="dClose">✕</button></div>
+  <div class="row" style="justify-content:space-between"><span class="hint">The “?” on the device reopens this guide at any time.</span><button class="y" id="gOk">Get started</button></div></div></dialog>
+<dialog id="dlg"><div class="tb"><i class="pwr"></i><span class="t">Browse this machine</span><button class="rm" id="dClose">✕</button></div>
   <div class="in"><div id="dpath" class="hint"></div><div class="ls" id="dls"></div>
-  <div class="row"><button class="n" id="dUp">↑ Parent</button><button class="y" id="dPick">Choisir ce dossier</button></div></div></dialog>
+  <div class="row"><button class="n" id="dUp">↑ Parent</button><button class="y" id="dPick">Choose this folder</button></div></div></dialog>
 <div id="toast"></div>
-<footer><svg viewBox="0 0 24 24" fill="none" stroke="#f7b731" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.5 8.5A5 5 0 1 1 9.5 15.5" stroke-linecap="round"/></svg><span><b>√T|o</b> · copyleft · GPL-3.0 · logiciel libre par VTLO</span></footer>
+<footer><svg viewBox="0 0 24 24" fill="none" stroke="#f7b731" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.5 8.5A5 5 0 1 1 9.5 15.5" stroke-linecap="round"/></svg><span><b>√T|o</b> · copyleft · GPL-3.0 · free software by VTLO</span></footer>
 
 <script>
 const TOKEN="__TOKEN__";
@@ -192,21 +192,21 @@ let st={units:[]},sel=new Set(),excl={},opened=new Set(),nameEdited=false,curSte
 
 async function api(p,body){
   const r=await fetch(p,{method:body===undefined?"GET":"POST",headers:{"X-Token":TOKEN,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
-  const j=await r.json().catch(()=>({error:"réponse invalide"}));
-  if(!r.ok||j.error)throw new Error(j.error||("Erreur "+r.status));
+  const j=await r.json().catch(()=>({error:"invalid response"}));
+  if(!r.ok||j.error)throw new Error(j.error||("Error "+r.status));
   return j;
 }
 function toast(m,err){const t=$("#toast");t.textContent=m;t.className="on"+(err?" err":"");clearTimeout(t._h);t._h=setTimeout(()=>t.className="",3600)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function step(n){curStep=n;[1,2,3].forEach(i=>{$("#s"+i).classList.toggle("on",i===n);$("#p"+i).classList.toggle("on",i===n)});$("#p3").disabled=!hasResult;window.scrollTo(0,0)}
 $("#p1").onclick=()=>step(1);
-$("#p2").onclick=()=>{if(!st.units.length)return toast("Ajoute d'abord une source",true);step(2)};
+$("#p2").onclick=()=>{if(!st.units.length)return toast("Add a source first",true);step(2)};
 $("#p3").onclick=()=>{if(hasResult)step(3)};
 
-/* ---- écran : ondes + vumètre ---- */
+/* ---- display: waves + meter ---- */
 const seg=$("#seg");for(let i=0;i<24;i++){const e=document.createElement("i");e.className=i<12?"l":"r";seg.appendChild(e)}
 function meter(r){const n=Math.round(Math.max(0,Math.min(1,r))*12);[...seg.children].forEach((e,i)=>{const d=i<12?11-i:i-12;e.classList.toggle("on",d<n)})}
-function fields(){const picked=st.units.filter(u=>sel.has(u.id)).length;$("#fA").textContent="Sources "+st.units.length;$("#fB").textContent="Sélection "+picked;$("#fC").textContent="Taille "+$("#budget").value+" car.";}
+function fields(){const picked=st.units.filter(u=>sel.has(u.id)).length;$("#fA").textContent="Sources "+st.units.length;$("#fB").textContent="Selected "+picked;$("#fC").textContent="Size "+$("#budget").value+" chars";}
 const cv=$("#wave"),cx=cv.getContext("2d");let ph=0;
 function draw(){
   const W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);
@@ -220,7 +220,7 @@ function draw(){
 }
 draw();
 
-/* ---- potentiomètre ---- */
+/* ---- knob ---- */
 const K={min:2000,max:30000,step:500};
 function polar(cx0,cy0,r,deg){const a=(deg-90)*Math.PI/180;return[cx0+r*Math.cos(a),cy0+r*Math.sin(a)]}
 function arc(r,a0,a1){const[s,e]=[polar(48,48,r,a0),polar(48,48,r,a1)];return`M${s[0]} ${s[1]}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${e[0]} ${e[1]}`}
@@ -244,18 +244,18 @@ function setState(s,added){
   [...sel].forEach(i=>{if(!ids.has(i))sel.delete(i)});(added||[]).forEach(i=>sel.add(i));
   if(!$("#outdir").value)$("#outdir").value=st.out||"";
   renderRack();$("#bNext").disabled=!st.units.length;
-  $("#added").textContent=st.units.length?st.units.length+" source(s) dans le rack":"";
+  $("#added").textContent=st.units.length?st.units.length+" source(s) in the rack":"";
   autoName();fields();
 }
-async function add(body,label){try{const s=await api("/api/add",body);setState(s,s.added);toast("✔ "+(label||"Source ajoutée"))}catch(e){toast(e.message,true)}}
+async function add(body,label){try{const s=await api("/api/add",body);setState(s,s.added);toast("✔ "+(label||"Source added"))}catch(e){toast(e.message,true)}}
 
-/* ---- rack des skills ---- */
+/* ---- skill rack ---- */
 function renderRack(){
   const box=$("#rack");
-  if(!st.units.length){box.innerHTML='<div class="emptyr">Aucune source. Ajoute des fichiers, un dossier ou lance le scan.</div>';return}
+  if(!st.units.length){box.innerHTML='<div class="emptyr">No source yet. Add files, a folder or run the scan.</div>';return}
   box.innerHTML=st.units.map(u=>{const ex=excl[u.id]||new Set(),on=sel.has(u.id);
-    return `<div class="band${opened.has(u.id)?" open":""}"><div class="bt"><button class="tg${on?" on":""}" data-su="${u.id}" title="${esc(u.name)}">${esc(u.name)}</button><button class="sm${opened.has(u.id)?" on":""}" data-op="${u.id}" title="Voir les fichiers">S</button><button class="rm" data-rm="${u.id}" title="Retirer">✕</button></div>
-    <div class="info">${u.skill_md?"SKILL.md · ":""}${u.files.length} fichier(s) · ${esc(u.origin)}</div>
+    return `<div class="band${opened.has(u.id)?" open":""}"><div class="bt"><button class="tg${on?" on":""}" data-su="${u.id}" title="${esc(u.name)}">${esc(u.name)}</button><button class="sm${opened.has(u.id)?" on":""}" data-op="${u.id}" title="Show files">S</button><button class="rm" data-rm="${u.id}" title="Remove">✕</button></div>
+    <div class="info">${u.skill_md?"SKILL.md · ":""}${u.files.length} file(s) · ${esc(u.origin)}</div>
     <div class="files">${u.files.map(f=>`<label class="f"><input type="checkbox" data-sf="${u.id}" data-rel="${esc(f.rel)}" ${ex.has(f.rel)?"":"checked"}><span class="k ${f.kind}">${f.kind}</span><span class="p" title="${esc(f.rel)}">${esc(f.rel)}</span><span class="sz">${f.size}</span></label>`).join("")}</div></div>`}).join("");
   box.querySelectorAll("[data-su]").forEach(b=>b.onclick=()=>{const i=b.dataset.su;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle("on");autoName();fields()});
   box.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>{const i=b.dataset.op;opened.has(i)?opened.delete(i):opened.add(i);b.classList.toggle("on");b.closest(".band").classList.toggle("open")});
@@ -268,7 +268,7 @@ $("#bAll").onclick=()=>{st.units.forEach(u=>sel.add(u.id));renderRack();autoName
 $("#bNone").onclick=()=>{sel.clear();renderRack();autoName();fields()};
 $("#bClear").onclick=async()=>{sel.clear();excl={};opened.clear();setState(await api("/api/clear",{}))};
 
-/* ---- lecture côté navigateur ---- */
+/* ---- browser-side reading ---- */
 function okPath(p,size){const parts=p.split("/");if(parts.slice(0,-1).some(x=>SKIP.has(x)))return false;if(size>400000)return false;const b=parts[parts.length-1];return EXT.test(b)||!/\./.test(b)||b==="Makefile"||b==="Dockerfile"}
 async function sendFiles(list,origin){
   const items=[];let skipped=0;
@@ -279,37 +279,37 @@ async function sendFiles(list,origin){
     if(text.indexOf("\u0000")>=0){skipped++;continue}
     items.push({path,text})}
   let batch=[],size=0,n=0;
-  const flush=async()=>{if(!batch.length)return;const b=batch;batch=[];size=0;n+=b.length;await add({kind:"files",files:b,origin},b.length+" fichier(s) ajouté(s)")};
+  const flush=async()=>{if(!batch.length)return;const b=batch;batch=[];size=0;n+=b.length;await add({kind:"files",files:b,origin},b.length+" file(s) added")};
   for(const it of items){batch.push(it);size+=it.text.length;if(size>6e6)await flush()}
   await flush();
-  if(skipped&&n)toast(n+" fichier(s) lus, "+skipped+" ignoré(s) (binaires, trop gros ou hors liste)");
+  if(skipped&&n)toast(n+" file(s) read, "+skipped+" skipped (binary, too large or unsupported)");
 }
 function b64(buf){let s="",a=new Uint8Array(buf);for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)}
-async function sendZip(f){await add({kind:"zip",name:f.name,b64:b64(await f.arrayBuffer())},"Archive "+f.name+" ajoutée")}
-$("#bScan").onclick=()=>add({kind:"scan"},"Scan terminé");
+async function sendZip(f){await add({kind:"zip",name:f.name,b64:b64(await f.arrayBuffer())},"Archive "+f.name+" added")}
+$("#bScan").onclick=()=>add({kind:"scan"},"Scan complete");
 $("#bFiles").onclick=()=>$("#fFiles").click();$("#bFolder").onclick=()=>$("#fFolder").click();$("#bZip").onclick=()=>$("#fZip").click();
-$("#fFiles").onchange=async e=>{const l=[...e.target.files];e.target.value="";await sendFiles(l,"fichiers")};
-$("#fFolder").onchange=async e=>{const l=[...e.target.files];e.target.value="";const o=l[0]&&l[0].webkitRelativePath?l[0].webkitRelativePath.split("/")[0]:"dossier";await sendFiles(l,o)};
+$("#fFiles").onchange=async e=>{const l=[...e.target.files];e.target.value="";await sendFiles(l,"files")};
+$("#fFolder").onchange=async e=>{const l=[...e.target.files];e.target.value="";const o=l[0]&&l[0].webkitRelativePath?l[0].webkitRelativePath.split("/")[0]:"folder";await sendFiles(l,o)};
 $("#fZip").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(f)await sendZip(f)};
-$("#bPath").onclick=()=>{const p=$("#path").value.trim();if(!p)return toast("Indique un chemin",true);add({kind:"path",path:p},"Chemin ajouté")};
+$("#bPath").onclick=()=>{const p=$("#path").value.trim();if(!p)return toast("Enter a path",true);add({kind:"path",path:p},"Path added")};
 $("#path").onkeydown=e=>{if(e.key==="Enter")$("#bPath").click()};
-$("#bPaste").onclick=async()=>{await add({kind:"text",name:$("#pname").value,text:$("#ptext").value},"Texte ajouté");$("#ptext").value=""};
+$("#bPaste").onclick=async()=>{await add({kind:"text",name:$("#pname").value,text:$("#ptext").value},"Text added");$("#ptext").value=""};
 $("#bNext").onclick=()=>step(2);$("#bBack").onclick=()=>step(1);
 
-/* ---- navigateur de dossiers côté machine ---- */
+/* ---- server-side folder browser ---- */
 let cur="";
 async function ls(p){try{const d=await api("/api/ls?path="+encodeURIComponent(p||""));cur=d.path;$("#dpath").textContent=d.path;$("#dUp").dataset.p=d.parent;
-  $("#dls").innerHTML=d.entries.map(e=>`<div data-n="${esc(e.name)}" data-d="${e.dir?1:0}"><span>${e.dir?"▣":"▤"}</span><span>${esc(e.name)}</span><span class="sz">${e.dir?"":e.size+" o"}</span></div>`).join("")||'<div>Dossier vide</div>';
+  $("#dls").innerHTML=d.entries.map(e=>`<div data-n="${esc(e.name)}" data-d="${e.dir?1:0}"><span>${e.dir?"▣":"▤"}</span><span>${esc(e.name)}</span><span class="sz">${e.dir?"":e.size+" o"}</span></div>`).join("")||'<div>Empty folder</div>';
   $("#dls").querySelectorAll("[data-n]").forEach(el=>el.onclick=()=>{const full=cur.replace(/[\/\\]$/,"")+(cur.includes("\\")?"\\":"/")+el.dataset.n;
-    if(el.dataset.d==="1")ls(full);else{$("#path").value=full;$("#dlg").close();toast("Fichier choisi : clique sur Ajouter")}})}catch(e){toast(e.message,true)}}
+    if(el.dataset.d==="1")ls(full);else{$("#path").value=full;$("#dlg").close();toast("File chosen: click Add")}})}catch(e){toast(e.message,true)}}
 $("#bBrowse").onclick=()=>{$("#dlg").showModal();ls($("#path").value.trim()||st.home||"~")};
 $("#dClose").onclick=()=>$("#dlg").close();$("#dUp").onclick=e=>ls(e.target.dataset.p);
-$("#dPick").onclick=()=>{$("#path").value=cur;$("#dlg").close();toast("Dossier choisi : clique sur Ajouter")};
+$("#dPick").onclick=()=>{$("#path").value=cur;$("#dlg").close();toast("Folder chosen: click Add")};
 
 /* ---- conversion ---- */
 $("#bConv").onclick=async()=>{
   const ids=st.units.filter(u=>sel.has(u.id)).map(u=>u.id);
-  if(!ids.length)return toast("Active au moins une skill dans le rack",true);
+  if(!ids.length)return toast("Turn on at least one skill in the rack",true);
   const ex={};Object.keys(excl).forEach(k=>ex[k]=[...excl[k]]);
   $("#bConv").disabled=true;busy=true;
   try{
@@ -324,9 +324,9 @@ function showLint(l){$("#lint").innerHTML=l.map(i=>`<li class="${i.level}">${esc
 function curName(){const m=$("#out").value.match(/^name:\s*([^\n]+)/m);return m?m[1].trim().replace(/^["']|["']$/g,""):lastName||"skill"}
 let lt;$("#out").oninput=()=>{clearTimeout(lt);lt=setTimeout(async()=>{try{const t=$("#out").value;const r=await api("/api/lint",{text:t,name:curName(),budget:+$("#budget").value});showLint(r.lint);$("#stC").textContent=t.length;$("#stL").textContent=t.split("\n").length}catch(e){}},350)};
 $("#bRe").onclick=()=>step(2);
-$("#bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#out").value)}catch(e){$("#out").select();document.execCommand("copy")}toast("✔ Copié")};
-$("#bDl").onclick=()=>{const b=new Blob([$("#out").value],{type:"text/markdown"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="SKILL.md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("✔ SKILL.md téléchargé (place-le dans un dossier « "+curName()+" »)")};
-$("#bSave").onclick=async()=>{try{const r=await api("/api/save",{name:curName(),text:$("#out").value,outdir:$("#outdir").value});$("#saved").textContent="✔ "+r.saved;toast("✔ Enregistré")}catch(e){toast(e.message,true)}};
+$("#bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#out").value)}catch(e){$("#out").select();document.execCommand("copy")}toast("✔ Copied")};
+$("#bDl").onclick=()=>{const b=new Blob([$("#out").value],{type:"text/markdown"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="SKILL.md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("✔ SKILL.md downloaded (put it in a folder named “"+curName()+"”)")};
+$("#bSave").onclick=async()=>{try{const r=await api("/api/save",{name:curName(),text:$("#out").value,outdir:$("#outdir").value});$("#saved").textContent="✔ "+r.saved;toast("✔ Saved")}catch(e){toast(e.message,true)}};
 
 $("#bHelp").onclick=()=>$("#guide").showModal();$("#gOk").onclick=()=>$("#guide").close();
 api("/api/state").then(s=>{setState(s,s.units.map(u=>u.id));$("#guide").showModal()}).catch(e=>toast(e.message,true));

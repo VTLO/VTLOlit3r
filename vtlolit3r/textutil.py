@@ -21,7 +21,7 @@ def _unquote(v: str) -> str:
 
 
 def parse_frontmatter(text: str):
-    """Retourne (dict, corps). YAML minimal : clés simples, blocs > et |, un niveau d'imbrication."""
+    """Returns (dict, body). Minimal YAML: plain keys, > and | blocks, one nesting level."""
     text = text.lstrip("﻿")
     m = re.match(r"^---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", text, re.S)
     if not m:
@@ -87,7 +87,7 @@ def clean_md(md: str) -> str:
 
 
 def demote(md: str, levels: int) -> str:
-    """Décale les titres Markdown (hors blocs de code)."""
+    """Shifts Markdown headings (outside code blocks)."""
     out, in_code = [], False
     for line in md.split("\n"):
         if FENCE.match(line):

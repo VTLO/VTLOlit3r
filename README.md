@@ -2,76 +2,77 @@
 
 # VTLOlit3r
 
-**Une skill, un seul `SKILL.md`, prête pour Google AI Edge Gallery.**
+**One skill, a single `SKILL.md`, ready for Google AI Edge Gallery.**
 
-VTLOlit3r réécrit n'importe quelle skill (`SKILL.md`, scripts `.sh` / `.py` / `.ps1` / `.js`, workflows `.yaml`, `.json`…) en **un seul fichier `SKILL.md`** conforme au format des *Agent Skills* de Google AI Edge Gallery. Plusieurs skills peuvent être fusionnées en une seule.
+VTLOlit3r rewrites any skill (`SKILL.md`, `.sh` / `.py` / `.ps1` / `.js` scripts, `.yaml` / `.json` workflows…) into **one single `SKILL.md` file** compliant with the *Agent Skills* format of Google AI Edge Gallery. Several skills can be merged into one.
 
-Même principe que [VTLO_REcod3r](https://github.com/VTLO/VTLO_REcod3r) : Python sans dépendance, interface web locale, sélection libre de fichiers et de dossiers, aucune IA nécessaire pour convertir.
+Same idea as [VTLO_REcod3r](https://github.com/VTLO/VTLO_REcod3r): dependency-free Python, a local web interface, free selection of files and folders, no AI needed to convert.
 
-## Installation
+## Install
 
-Linux / macOS / Android (Termux) :
+Linux / macOS / Android (Termux):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/VTLO/VTLOlit3r/main/install.sh | sh
 ```
 
-Windows (PowerShell) :
+Windows (PowerShell):
 
 ```powershell
 irm https://raw.githubusercontent.com/VTLO/VTLOlit3r/main/install.ps1 | iex
 ```
 
-Depuis les sources : `git clone https://github.com/VTLO/VTLOlit3r && cd VTLOlit3r && python3 -m vtlolit3r`
-(ou `pipx install git+https://github.com/VTLO/VTLOlit3r`). Python 3.8+ et git suffisent.
+From source: `git clone https://github.com/VTLO/VTLOlit3r && cd VTLOlit3r && python3 -m vtlolit3r`
+(or `pipx install git+https://github.com/VTLO/VTLOlit3r`). Python 3.8+ and git are enough.
 
-## Lancement
+## Launch
 
 ```sh
 vtlolit3r
 ```
 
-L'interface s'ouvre dans le navigateur (`127.0.0.1`, jeton aléatoire) et **le mode d'emploi s'affiche à chaque lancement**, dans l'interface et dans le terminal. Le « ? » du device le rouvre à tout moment.
+The interface opens in the browser (`127.0.0.1`, random token) and **the user guide is shown at every launch**, in the interface and in the terminal. The "?" on the device reopens it at any time.
 
-1. **Sources** : scan global (à la demande), fichiers, dossier, `.zip`, chemin sur la machine avec navigateur intégré, ou texte collé.
-2. **Skill Rack** : un bouton jaune = skill incluse ; **S** ouvre ses fichiers pour en décocher.
-3. **Réglages** : nom du dossier final, taille cible (potentiomètre), langue, annexes de code.
-4. **SKILL.md** : aperçu éditable, contrôle de conformité en direct, copie / téléchargement / enregistrement.
+1. **Sources**: global scan (on demand), files, folder, `.zip`, a path on the machine with a built-in browser, or pasted text.
+2. **Skill Rack**: a yellow button = skill included; **S** opens its files so you can untick some.
+3. **Settings**: final folder name, target size (knob), language, code appendices.
+4. **SKILL.md**: editable preview, live compliance check, copy / download / save.
 
 ## Terminal
 
 ```sh
-vtlolit3r scan                                   # skills trouvées sur la machine
-vtlolit3r convert examples/entree -n ma-skill    # fusion en un SKILL.md dans ./sortie/ma-skill/
-vtlolit3r convert ./skill --budget 4000 --code short --lang en
-vtlolit3r lint sortie/ma-skill/SKILL.md          # contrôle de conformité
-vtlolit3r integrer                               # ajoute /vtlolit3r à agy, Claude, Gemini, Codex
+vtlolit3r scan                                   # skills found on this machine
+vtlolit3r convert examples/input -n my-skill     # merge into ./output/my-skill/SKILL.md
+vtlolit3r convert ./skill --budget 4000 --code short --lang fr
+vtlolit3r lint output/my-skill/SKILL.md          # compliance check
+vtlolit3r guide                                  # print the user guide
+vtlolit3r integrate                              # add /vtlolit3r to agy, Claude, Gemini, Codex
 ```
 
-Options de `convert` : `-n` nom, `-o` sortie, `--only a,b` choix des skills, `--description`, `--budget` (caractères, 0 = illimité), `--code auto|full|short|none`, `--lang fr|en`, `--homepage` / `--no-homepage`.
+`convert` options: `-n` name, `-o` output, `--only a,b` pick skills, `--description`, `--budget` (characters, 0 = unlimited), `--code auto|full|short|none`, `--lang en|fr`, `--homepage` / `--no-homepage`. `web` options: `--port`, `--no-browser`, `--window` (needs `pywebview`).
 
-## Ce que produit l'outil
+## What the tool produces
 
-Un dossier `<nom>/SKILL.md` :
+A `<name>/SKILL.md` folder:
 
-- frontmatter `name` (kebab-case, identique au dossier) et `description` sur une ligne (≤ 1024 car.), `metadata.homepage` optionnel ;
-- un rôle adapté à un modèle embarqué sans terminal, un index des capacités, puis une section par skill : quand l'utiliser, entrées à demander, procédure, étapes clés tirées des scripts, annexes de code ;
-- scripts, yaml et références **embarqués dans le fichier** (pas de `scripts/` externe), condensés pour tenir dans la taille cible.
+- frontmatter with `name` (kebab-case, identical to the folder) and a one-line `description` (≤ 1024 chars), optional `metadata.homepage`;
+- a role suited to an on-device model with no terminal, an index of capabilities, then one section per skill: when to use it, inputs to ask for, procedure, key steps extracted from the scripts, code appendices;
+- scripts, yaml and references **embedded in the file** (no external `scripts/` folder), condensed to fit the target size.
 
-Le contrôle de conformité vérifie : frontmatter, nom, description, clôtures de code, taille, fins de ligne, références à des fichiers non embarqués, mentions `run_js` / `run_intent`.
+The compliance check covers: frontmatter, name, description, code fences, size, line endings, references to files that are not embedded, and `run_js` / `run_intent` mentions.
 
-## Importer dans AI Edge Gallery
+## Import into AI Edge Gallery
 
-- **Fichier** : copier le dossier sur le téléphone (`adb push`), puis *Skills → Gérer → Importer une skill locale*.
-- **URL** : héberger le dossier sur GitHub Pages (avec un fichier `.nojekyll`) ou Cloudflare Pages et coller l'adresse du `SKILL.md`.
-- Activer *Agent Skills* dans l'écran de chat.
+- **File**: copy the folder to the phone (`adb push`), then *Skills → Manage → Import local skill*.
+- **URL**: host the folder on GitHub Pages (with an empty `.nojekyll` file) or Cloudflare Pages and paste the `SKILL.md` address.
+- Turn on *Agent Skills* in the chat screen.
 
-## Exemple
+## Example
 
-`examples/entree/` contient une skill `SKILL.md` avec script et référence, un script Python et un workflow yaml ; `examples/sortie/vtlo-demo-lit3r/SKILL.md` est le résultat de leur fusion.
+`examples/input/` holds a `SKILL.md` skill with a script and a reference, a Python script and a yaml workflow; `examples/output/vtlo-demo-lit3r/SKILL.md` is the result of merging them.
 
-## Licence
+## License
 
-GPL-3.0 : logiciel libre, copyleft.
+GPL-3.0: free software, copyleft.
 
 <p align="center"><b>√T|o</b> · ∇TLO</p>

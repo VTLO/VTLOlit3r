@@ -1,4 +1,4 @@
-"""Serveur web local (127.0.0.1) : interface de VTLOlit3r. Stdlib uniquement."""
+"""Local web server (127.0.0.1): VTLOlit3r interface. Standard library only."""
 from __future__ import annotations
 
 import base64
@@ -72,7 +72,7 @@ def make_handler(session: Session, token: str, stop: threading.Event):
             if u.path in ("/", "/index.html"):
                 host = (self.headers.get("Host") or "").split(":")[0]
                 if host not in ("127.0.0.1", "localhost"):
-                    return self._send(403, b"Interdit", "text/plain")
+                    return self._send(403, b"Forbidden", "text/plain")
                 with open(os.path.join(UI_DIR, "index.html"), "rb") as fh:
                     html = fh.read().replace(b"__TOKEN__", token.encode())
                 return self._send(200, html, "text/html; charset=utf-8")
@@ -80,19 +80,19 @@ def make_handler(session: Session, token: str, stop: threading.Event):
                 with open(os.path.join(UI_DIR, "banner.svg"), "rb") as fh:
                     return self._send(200, fh.read(), "image/svg+xml")
             if not self._authed():
-                return self._json({"error": "non autorisé"}, 403)
+                return self._json({"error": "unauthorized"}, 403)
             if u.path == "/api/state":
                 return self._json(session.public())
             if u.path == "/api/ls":
                 return self._json(self._ls(parse_qs(u.query).get("path", [""])[0]))
-            self._json({"error": "introuvable"}, 404)
+            self._json({"error": "not found"}, 404)
 
         def do_POST(self):
             if not self._authed():
-                return self._json({"error": "non autorisé"}, 403)
+                return self._json({"error": "unauthorized"}, 403)
             n = int(self.headers.get("Content-Length") or 0)
             if n > MAX_BODY:
-                return self._json({"error": "requête trop volumineuse"}, 413)
+                return self._json({"error": "request too large"}, 413)
             try:
                 data = json.loads(self.rfile.read(n) or b"{}")
                 path = urlparse(self.path).path
@@ -102,9 +102,9 @@ def make_handler(session: Session, token: str, stop: threading.Event):
                     "/api/quit": self._quit,
                 }.get(path)
                 if not fn:
-                    return self._json({"error": "introuvable"}, 404)
+                    return self._json({"error": "not found"}, 404)
                 self._json(fn(data))
-            except Exception as e:  # message lisible côté interface
+            except Exception as e:  # readable message for the UI
                 self._json({"error": str(e) or e.__class__.__name__}, 400)
 
         # ----- actions -----
@@ -121,7 +121,7 @@ def make_handler(session: Session, token: str, stop: threading.Event):
                         continue
                     entries.append({"name": name, "dir": isdir, "size": 0 if isdir else os.path.getsize(full)})
             except OSError as e:
-                raise ValueError(f"Lecture impossible : {e.strerror}")
+                raise ValueError(f"Cannot read: {e.strerror}")
             entries.sort(key=lambda e: (not e["dir"], e["name"].lower()))
             return {"path": p, "parent": os.path.dirname(p), "entries": entries[:800]}
 
@@ -135,26 +135,26 @@ def make_handler(session: Session, token: str, stop: threading.Event):
                     if f:
                         files.append(f)
                 if not files:
-                    raise ValueError("Aucun fichier texte exploitable dans la sélection")
+                    raise ValueError("No usable text file in the selection")
                 added = session.add(files, d.get("origin", ""))
             elif kind == "zip":
                 name = os.path.splitext(d.get("name") or "archive")[0]
                 files = read_zip(base64.b64decode(d.get("b64", "")), prefix=name)
                 if not files:
-                    raise ValueError("Archive vide ou sans fichier texte")
+                    raise ValueError("Archive is empty or has no text file")
                 added = session.add(files, name)
             elif kind == "path":
                 p = (d.get("path") or "").strip().strip('"')
                 if not p:
-                    raise ValueError("Chemin vide")
+                    raise ValueError("Empty path")
                 files = read_path(p)
                 if not files:
-                    raise ValueError("Aucun fichier exploitable dans ce chemin")
+                    raise ValueError("No usable file in this path")
                 added = session.add(files, os.path.basename(os.path.abspath(os.path.expanduser(p))))
             elif kind == "text":
                 text = d.get("text") or ""
                 if not text.strip():
-                    raise ValueError("Texte vide")
+                    raise ValueError("Empty text")
                 added = session.add(from_text((d.get("name") or "texte-colle").strip(), text), "texte-colle")
             elif kind == "scan":
                 for p in scan_global():
@@ -163,9 +163,9 @@ def make_handler(session: Session, token: str, stop: threading.Event):
                     except Exception:
                         pass
                 if not added:
-                    raise ValueError("Aucune skill trouvée dans les emplacements habituels (~/.agy, ~/.claude, ~/.gemini, ~/.codex…)")
+                    raise ValueError("No skill found in the usual locations (~/.agy, ~/.claude, ~/.gemini, ~/.codex…)")
             else:
-                raise ValueError("Type de source inconnu")
+                raise ValueError("Unknown source type")
             st = session.public()
             st["added"] = added
             return st
@@ -182,7 +182,7 @@ def make_handler(session: Session, token: str, stop: threading.Event):
             ids = d.get("ids") or []
             units = [session.units[i] for i in ids if i in session.units]
             return convert(units, exclude=d.get("exclude") or {}, name=d.get("name", ""),
-                           description=d.get("description", ""), lang=d.get("lang", "fr"),
+                           description=d.get("description", ""), lang=d.get("lang", "en"),
                            budget=int(d.get("budget") or 0), code=d.get("code", "auto"),
                            homepage=d.get("homepage", HOMEPAGE))
 
@@ -193,7 +193,7 @@ def make_handler(session: Session, token: str, stop: threading.Event):
             name = slugify(d.get("name", ""))
             text = d.get("text", "")
             if not text.startswith("---"):
-                raise ValueError("Contenu invalide")
+                raise ValueError("Invalid content")
             out = os.path.abspath(os.path.expanduser(d.get("outdir") or DEFAULT_OUT))
             folder = os.path.join(out, name)
             os.makedirs(folder, exist_ok=True)
@@ -221,7 +221,7 @@ def serve(port: int = 0, open_browser: bool = True, window: bool = False, preloa
     httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(session, token, stop))
     url = f"http://127.0.0.1:{httpd.server_address[1]}/"
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    print(f"\n  √T|o  VTLOlit3r {__version__}\n  Interface : {url}\n  (Ctrl+C pour quitter)\n")
+    print(f"\n  √T|o  VTLOlit3r {__version__}\n  Interface: {url}\n  (Ctrl+C to quit)\n")
     print(TERMINAL)
     if window:
         try:
@@ -231,7 +231,7 @@ def serve(port: int = 0, open_browser: bool = True, window: bool = False, preloa
             httpd.shutdown()
             return
         except ImportError:
-            print("pywebview absent : ouverture dans le navigateur.")
+            print("pywebview missing: opening in the browser.")
     if open_browser:
         opened = False
         try:

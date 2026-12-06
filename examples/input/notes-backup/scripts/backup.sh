@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Crée une archive tar.gz datée d'un dossier
+# Creates a dated tar.gz archive of a folder
 # Usage: backup.sh <source> <destination>
 set -euo pipefail
 
-SRC="${1:?dossier source requis}"
+SRC="${1:?source folder required}"
 DEST="${2:-$HOME/backups}"
 STAMP=$(date +%Y%m%d-%H%M)
 
-# Préparer le dossier de destination
+# Prepare the destination folder
 mkdir -p "$DEST"
 
-# Créer l'archive compressée
+# Create the compressed archive
 tar -czf "$DEST/notes-$STAMP.tar.gz" -C "$SRC" .
 
-# Contrôler que l'archive est lisible
+# Check that the archive is readable
 tar -tzf "$DEST/notes-$STAMP.tar.gz" > /dev/null
 echo "OK: $DEST/notes-$STAMP.tar.gz"

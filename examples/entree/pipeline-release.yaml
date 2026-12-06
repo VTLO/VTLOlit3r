@@ -1,9 +1,0 @@
-name: Pipeline de publication
-description: Prépare une version : tests, changelog, tag.
-steps:
-  - name: Lancer les tests
-    run: pytest -q
-  - name: Générer le changelog
-    run: git log --oneline $LAST_TAG..HEAD > CHANGELOG.tmp
-  - name: Poser le tag
-    run: git tag -a "v$VERSION" -m "release $VERSION"

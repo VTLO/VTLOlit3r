@@ -1,4 +1,4 @@
-"""Lecture des sources (fichier, dossier, zip, texte collé, scan) et groupement en skills."""
+"""Reading sources (file, folder, zip, pasted text, scan) and grouping them into skills."""
 from __future__ import annotations
 
 import io
@@ -140,7 +140,7 @@ def read_path(p: str) -> list:
             return read_zip(data, prefix=os.path.splitext(os.path.basename(p))[0])
         f = make_file(os.path.basename(p), data[: MAX_FILE + 1])
         if not f:
-            raise ValueError("Fichier non lisible comme texte : " + p)
+            raise ValueError("File not readable as text: " + p)
         return [f]
     root = os.path.basename(p.rstrip(os.sep)) or "dossier"
     out, total = [], 0
@@ -206,7 +206,7 @@ def from_text(name: str, text: str) -> list:
 
 
 def scan_global() -> list:
-    """Cherche des skills (dossiers contenant SKILL.md) dans les emplacements connus."""
+    """Looks for skills (folders containing SKILL.md) in the usual locations."""
     found: list = []
     seen = set()
     for d in SCAN_DIRS:
@@ -224,7 +224,7 @@ def scan_global() -> list:
 
 
 def group_units(files: list, origin: str = "") -> list:
-    """Regroupe les fichiers en unités : dossier contenant SKILL.md, sinon dossier de fichiers libres."""
+    """Groups files into units: a folder containing SKILL.md, otherwise a folder of loose files."""
     units: list = []
     assigned: set = set()
     skill_dirs = sorted(

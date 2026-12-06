@@ -1,4 +1,4 @@
-"""Extraction déterministe (sans IA) : transforme les fichiers d'une skill en une « capacité »."""
+"""Deterministic extraction (no AI): turns the files of a skill into one "capability"."""
 from __future__ import annotations
 
 import ast
@@ -108,7 +108,7 @@ def summarize_py(text: str) -> dict:
                 names = [a.value for a in node.args if isinstance(a, ast.Constant) and isinstance(a.value, str)]
                 kw = {k.arg: k.value for k in node.keywords if isinstance(k.value, ast.Constant)}
                 hlp = kw["help"].value if "help" in kw else ""
-                dflt = f" (défaut : {kw['default'].value})" if "default" in kw else ""
+                dflt = f" (default: {kw['default'].value})" if "default" in kw else ""
                 if names:
                     out["inputs"].append("`" + " ".join(names) + "`" + (f" — {hlp}" if hlp else "") + dflt)
             elif (isinstance(f, ast.Attribute) and f.attr in ("getenv", "get") and node.args
@@ -147,13 +147,13 @@ def summarize_sh(text: str) -> dict:
     out = dict(desc=_lead_comment(text), inputs=[], env=[], steps=[], deps=[])
     um = re.search(r"^\s*#\s*(?:usage|utilisation)\s*:?\s*(.+)$", text, re.I | re.M)
     if um:
-        out["inputs"].append("Usage : `" + um.group(1).strip() + "`")
+        out["inputs"].append("Usage: `" + um.group(1).strip() + "`")
     pos = {}
     for m in re.finditer(r"\$\{?([1-9])(?::?-([^}\s]*))?\}?", text):
         pos.setdefault(m.group(1), m.group(2))
     if not um:
         for n, d in sorted(pos.items()):
-            out["inputs"].append(f"argument {n}" + (f" (défaut : {d})" if d else ""))
+            out["inputs"].append(f"argument {n}" + (f" (default: {d})" if d else ""))
     for m in re.finditer(r"^\s*(-{1,2}[A-Za-z0-9][\w-]*(?:\|-{1,2}[\w-]+)*)\)", text, re.M):
         out["inputs"].append("option `" + m.group(1) + "`")
     for m in re.finditer(r"getopts\s+[\"']([^\"']+)[\"']", text):
@@ -166,7 +166,7 @@ def summarize_sh(text: str) -> dict:
     fn = re.findall(r"^\s*(?:function\s+)?([A-Za-z_][\w-]*)\s*\(\)\s*\{?", text, re.M)
     out["steps"] = _comment_steps(text, ("#",))
     if not out["steps"] and fn:
-        out["steps"] = [f"fonction `{f}()`" for f in _uniq(fn)[:15]]
+        out["steps"] = [f"function `{f}()`" for f in _uniq(fn)[:15]]
     out["inputs"] = _uniq(out["inputs"])
     return out
 
@@ -182,7 +182,7 @@ def summarize_ps1(text: str) -> dict:
         out["desc"] = _lead_comment(text)
     pm = re.search(r"param\s*\((.*?)\)", text, re.S | re.I)
     if pm:
-        out["inputs"] = ["paramètre `$" + v + "`" for v in _uniq(re.findall(r"\$(\w+)", pm.group(1)))]
+        out["inputs"] = ["parameter `$" + v + "`" for v in _uniq(re.findall(r"\$(\w+)", pm.group(1)))]
     out["env"] = _uniq(re.findall(r"\$env:([A-Za-z_]\w+)", text, re.I))
     out["steps"] = _comment_steps(text, ("#",))
     return out
@@ -244,7 +244,7 @@ def summarize_json(text: str) -> dict:
             if isinstance(v, list):
                 out["steps"] += [short(str(s.get("name") or s.get("title") or s) if isinstance(s, dict) else str(s), 120) for s in v[:25]]
         if not out["steps"]:
-            out["steps"] = ["clés : " + ", ".join(f"`{k}`" for k in list(data)[:15])]
+            out["steps"] = ["keys: " + ", ".join(f"`{k}`" for k in list(data)[:15])]
     return out
 
 
@@ -265,7 +265,7 @@ def summarize(rel: str, text: str, ext: str) -> dict:
     return summarize_generic(text)
 
 
-# ---------- unité → capacité ----------
+# ---------- unit → capability ----------
 
 def md_title(md: str, fallback: str) -> str:
     m = re.search(r"^#\s+(.+)$", md, re.M)
@@ -311,7 +311,7 @@ def build_cap(unit, exclude=None) -> Cap:
     if not cap.description and descs:
         cap.description = short(descs[0], 300)
     if not cap.description:
-        cap.description = f"Procédure « {cap.title} »."
+        cap.description = f"Procedure \"{cap.title}\"."
     cap.inputs, cap.env, cap.deps = _uniq(cap.inputs), _uniq(cap.env), _uniq(cap.deps)
     cap.steps = _uniq(cap.steps)[:30]
     return cap
