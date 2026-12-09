@@ -107,7 +107,7 @@ footer svg{width:16px;height:16px}footer b{color:var(--y)}
   <section id="s1" class="on">
     <p class="lead">Rewrite <b>any skill</b> (SKILL.md, sh/py scripts, yaml, json…) into <b>a single SKILL.md</b> compliant with Google AI Edge Gallery. Nothing is scanned until you ask for it.</p>
     <div class="src">
-      <button class="y" id="bScan">Global scan<small>~/.agy, ~/.claude, ~/.gemini, ~/.codex…</small></button>
+      <button class="y" id="bScan">Global scan<small>~/.agy, ~/.gemini, ~/.codex…</small></button>
       <button class="y" id="bFiles">Files<small>.md .sh .py .yaml .json .ps1 .js…</small></button>
       <button class="y" id="bFolder">Folder<small>with its scripts and references</small></button>
       <button class="y" id="bZip">.zip archive<small>read in memory</small></button>
@@ -136,6 +136,10 @@ footer svg{width:16px;height:16px}footer b{color:var(--y)}
     <label class="l" for="desc">Description (empty = automatic)</label>
     <textarea id="desc" rows="3" placeholder="When the model should activate this skill…"></textarea>
     <div class="hint">The text is condensed to fit the target size: code appendices are shortened first.</div>
+    <label class="l" for="rt">Skill type</label>
+    <select id="rt"><option value="text">Text skill — a single SKILL.md</option><option value="run-js">Runnable — SKILL.md + scripts/index.html (run_js)</option></select>
+    <div class="hint">Runnable: Python and JavaScript scripts execute on the phone through run_js (Python loads Pyodide from a CDN on first use). Shell and yaml stay as instructions.</div>
+    <label class="l"><input type="checkbox" id="em"> Document the run_intent send_email action</label>
     <label class="l"><input type="checkbox" id="hp" checked> Project link in the skill manager</label>
     <div class="row sec"><button class="n" id="bBack">← Sources</button><button class="y" id="bConv">Convert →</button></div>
   </section>
@@ -144,7 +148,7 @@ footer svg{width:16px;height:16px}footer b{color:var(--y)}
   <section id="s3">
     <div class="two">
       <div>
-        <div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="n" id="bCopy">Copy</button><button class="n" id="bDl">Download</button></div>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="hint" id="extra"></span><span class="row"><button class="n" id="bCopy">Copy</button><button class="n" id="bDl">SKILL.md</button><button class="n" id="bZip2">.zip</button></span></div>
         <textarea id="out" spellcheck="false"></textarea>
       </div>
       <div>
@@ -188,6 +192,7 @@ const TOKEN="__TOKEN__";
 const $=s=>document.querySelector(s);
 const SKIP=new Set([".git","node_modules","__pycache__",".venv","venv","dist","build"]);
 const EXT=/\.(md|markdown|txt|sh|bash|zsh|py|ya?ml|json|m?js|cjs|ts|ps1|bat|cmd|toml|html|cfg|ini|rb|pl|lua|csv|xml)$/i;
+let extra={};
 let st={units:[]},sel=new Set(),excl={},opened=new Set(),nameEdited=false,curStep=1,lastName="",hasResult=false,ratio=0.35,busy=false;
 
 async function api(p,body){
@@ -313,8 +318,8 @@ $("#bConv").onclick=async()=>{
   const ex={};Object.keys(excl).forEach(k=>ex[k]=[...excl[k]]);
   $("#bConv").disabled=true;busy=true;
   try{
-    const r=await api("/api/convert",{ids,exclude:ex,name:$("#name").value,description:$("#desc").value,lang:$("#lang").value,budget:+$("#budget").value,code:$("#code").value,homepage:$("#hp").checked?st.homepage:""});
-    lastName=r.name;$("#out").value=r.text;showLint(r.lint);
+    const r=await api("/api/convert",{ids,exclude:ex,name:$("#name").value,description:$("#desc").value,lang:$("#lang").value,budget:+$("#budget").value,code:$("#code").value,runtime:$("#rt").value,intents:$("#em").checked?["email"]:[],homepage:$("#hp").checked?st.homepage:""});
+    lastName=r.name;extra={};Object.keys(r.files).forEach(k=>{if(k!=="SKILL.md")extra[k]=r.files[k]});showFiles();$("#out").value=r.text;showLint(r.lint);
     $("#stC").textContent=r.stats.chars;$("#stL").textContent=r.stats.lines;$("#stK").textContent=r.stats.caps;
     $("#notes").innerHTML=r.notes.length?"· "+r.notes.slice(0,8).map(esc).join("<br>· "):"";
     ratio=Math.min(1,r.stats.chars/(+$("#budget").value||r.stats.chars));$("#saved").textContent="";hasResult=true;step(3);
@@ -322,11 +327,13 @@ $("#bConv").onclick=async()=>{
 };
 function showLint(l){$("#lint").innerHTML=l.map(i=>`<li class="${i.level}">${esc(i.msg)}</li>`).join("")}
 function curName(){const m=$("#out").value.match(/^name:\s*([^\n]+)/m);return m?m[1].trim().replace(/^["']|["']$/g,""):lastName||"skill"}
-let lt;$("#out").oninput=()=>{clearTimeout(lt);lt=setTimeout(async()=>{try{const t=$("#out").value;const r=await api("/api/lint",{text:t,name:curName(),budget:+$("#budget").value});showLint(r.lint);$("#stC").textContent=t.length;$("#stL").textContent=t.split("\n").length}catch(e){}},350)};
+let lt;$("#out").oninput=()=>{clearTimeout(lt);lt=setTimeout(async()=>{try{const t=$("#out").value;const r=await api("/api/lint",{text:t,files:extra,name:curName(),budget:+$("#budget").value});showLint(r.lint);$("#stC").textContent=t.length;$("#stL").textContent=t.split("\n").length}catch(e){}},350)};
 $("#bRe").onclick=()=>step(2);
 $("#bCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#out").value)}catch(e){$("#out").select();document.execCommand("copy")}toast("✔ Copied")};
 $("#bDl").onclick=()=>{const b=new Blob([$("#out").value],{type:"text/markdown"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="SKILL.md";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("✔ SKILL.md downloaded (put it in a folder named “"+curName()+"”)")};
-$("#bSave").onclick=async()=>{try{const r=await api("/api/save",{name:curName(),text:$("#out").value,outdir:$("#outdir").value});$("#saved").textContent="✔ "+r.saved;toast("✔ Saved")}catch(e){toast(e.message,true)}};
+function showFiles(){const k=Object.keys(extra);$("#extra").textContent=k.length?"+ "+k.join(", "):"single file"}
+$("#bZip2").onclick=async()=>{try{const r=await api("/api/zip",{name:curName(),text:$("#out").value,files:extra});const a=document.createElement("a");a.href="data:application/zip;base64,"+r.b64;a.download=r.filename;a.click();toast("✔ "+r.filename)}catch(e){toast(e.message,true)}};
+$("#bSave").onclick=async()=>{try{const r=await api("/api/save",{name:curName(),text:$("#out").value,files:extra,outdir:$("#outdir").value});$("#saved").textContent="✔ "+r.saved+(r.count>1?" (+"+(r.count-1)+" file(s))":"");toast("✔ Saved")}catch(e){toast(e.message,true)}};
 
 $("#bHelp").onclick=()=>$("#guide").showModal();$("#gOk").onclick=()=>$("#guide").close();
 api("/api/state").then(s=>{setState(s,s.units.map(u=>u.id));$("#guide").showModal()}).catch(e=>toast(e.message,true));

@@ -36,6 +36,7 @@ class Cap:
     deps: list = field(default_factory=list)
     blocks: list = field(default_factory=list)   # (rel, lang, text)
     refs: list = field(default_factory=list)     # (rel, text markdown)
+    scripts: list = field(default_factory=list)  # dicts: rel, ext, lang, desc, inputs, env, code
 
 
 def _uniq(seq):
@@ -308,6 +309,8 @@ def build_cap(unit, exclude=None) -> Cap:
         for st in s["steps"]:
             cap.steps.append(st if len(files) - (1 if skill else 0) == 1 else f"[{f.base}] {st}")
         cap.blocks.append((f.rel, LANG_OF.get(ext, ""), f.text.rstrip("\n")))
+        cap.scripts.append({"rel": f.rel, "ext": ext, "lang": LANG_OF.get(ext, ""), "desc": s["desc"],
+                            "inputs": s["inputs"], "env": s["env"], "code": f.text.rstrip("\n")})
     if not cap.description and descs:
         cap.description = short(descs[0], 300)
     if not cap.description:

@@ -1,6 +1,6 @@
 ---
 name: vtlo-demo-lit3r
-description: "Single skill bundling: Notes backup (Helps back up a notes folder into a dated archive and check that it is readable. Use…); Clean Logs (Deletes .log files older than N days in a folder.); Release Pipeline (Prepares a release: tests, changelog, tag.). Use it when the request matches one of these capabilities."
+description: "Single skill bundling: Notes backup (Helps back up a notes folder into a dated archive and check that it is readable. Use…); Clean Logs (Deletes .log files older than N days in a folder.); Release Pipeline (Prepares a release: tests, changelog, tag.); Word Count (Counts lines, words and characters of the text given as input (or as arguments)). Use it when the request matches one of these capabilities."
 metadata:
   homepage: https://github.com/VTLO/VTLOlit3r
 ---
@@ -8,12 +8,22 @@ metadata:
 # Vtlo Demo Lit3r
 
 ## Role
-You are an on-device assistant with no terminal or file access. This skill bundles 3 capabilities. Pick the one matching the request, follow its procedure step by step and keep answers concise. When a command or script is needed, hand it to the user in a code block instead of pretending to run it.
+You are an on-device assistant. This skill bundles 4 capabilities. Pick the one matching the request and follow its procedure step by step, concisely. The listed Python and JavaScript scripts run with the `run_js` tool; shell commands cannot run here: hand them to the user in a code block.
 
 ## Capabilities
 1. **Notes backup** — Helps back up a notes folder into a dated archive and check that it is readable. Use when the user talks about backup, archive or copying…
 2. **Clean Logs** — Deletes .log files older than N days in a folder.
 3. **Release Pipeline** — Prepares a release: tests, changelog, tag.
+4. **Word Count** — Counts lines, words and characters of the text given as input (or as arguments)
+
+## Running scripts
+Some scripts of this skill run on the device through the `run_js` tool.
+Call `run_js` with script name `index.html` and a `data` JSON string:
+- `{"action":"list"}` lists the scripts.
+- `{"action":"run","script":"<id>","args":["a","b"],"input":"optional stdin text"}` runs one script.
+- `{"action":"read","script":"<id>"}` returns its source code.
+Show the `result` field to the user. If the tool returns `error`, explain it briefly and fix the arguments before retrying once.
+The first Python run downloads the interpreter and needs a network connection.
 
 ## 1. Notes backup
 
@@ -38,6 +48,8 @@ You are an on-device assistant with no terminal or file access. This skill bundl
 4. [backup.sh] Check that the archive is readable → `tar -tzf "$DEST/notes-$STAMP.tar.gz" > /dev/null`
 
 **Appendices:**
+
+Not runnable on the device: give these commands to the user.
 
 Appendix `input/notes-backup/scripts/backup.sh`
 ```bash
@@ -84,37 +96,8 @@ Appendix `input/notes-backup/references/verification.md`
 1. `find_old(folder, days)` — List the .log files that are too old.
 2. `main()` — Command-line entry point.
 
-**Appendices:**
-
-Appendix `input/clean-logs.py`
-```python
-#!/usr/bin/env python3
-"""Deletes .log files older than N days in a folder."""
-import argparse
-import os
-import time
-
-def find_old(folder, days):
-    """List the .log files that are too old."""
-    limit = time.time() - days * 86400
-    return [os.path.join(folder, f) for f in os.listdir(folder)
-            if f.endswith(".log") and os.path.getmtime(os.path.join(folder, f)) < limit]
-
-def main():
-    """Command-line entry point."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("folder", help="folder to clean")
-    ap.add_argument("--days", type=int, default=30, help="minimum age in days")
-    ap.add_argument("--dry-run", action="store_true", help="print without deleting")
-    a = ap.parse_args()
-    for f in find_old(a.folder, a.days):
-        print(f)
-        if not a.dry_run and os.environ.get("LOG_CLEAN_CONFIRM") == "1":
-            os.remove(f)
-
-if __name__ == "__main__":
-    main()
-```
+**Scripts (run_js):**
+- `clean-logs` (python) — Deletes .log files older than N days in a folder. Arguments: `folder` — folder to clean; `--days` — minimum age in days (default: 30); `--dry-run` — print without deleting
 
 ## 3. Release Pipeline
 
@@ -126,6 +109,8 @@ if __name__ == "__main__":
 3. Create the tag → `git tag -a "v$VERSION" -m "release $VERSION"`
 
 **Appendices:**
+
+Not runnable on the device: give these commands to the user.
 
 Appendix `input/release-pipeline.yaml`
 ```yaml
@@ -139,6 +124,19 @@ steps:
   - name: Create the tag
     run: git tag -a "v$VERSION" -m "release $VERSION"
 ```
+
+## 4. Word Count
+
+**When to use:** Counts lines, words and characters of the text given as input (or as arguments)
+
+**Procedure:**
+1. Counts lines, words and characters of the text given as input (or as arguments) → `const text = input || args.join(" ");`
+
+**Scripts (run_js):**
+- `word-count` (javascript) — Counts lines, words and characters of the text given as input (or as arguments)
+
+## Send by email
+To send a result by email, ask for the recipient address (never invent one), then call `run_intent` with `intent` = `send_email` and `parameters` = `{"extra_email":"<address>","extra_subject":"<subject>","extra_text":"<body>"}`.
 
 ## Answer
 - Reply in the user's language.

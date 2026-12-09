@@ -72,14 +72,21 @@ def cmd_convert(a) -> int:
         print("Several skills: give the name of the single skill with -n NAME.", file=sys.stderr)
         return 2
     r = convert(units, name=name, description=a.description or "", lang=a.lang, budget=a.budget,
-                code=a.code, homepage="" if a.no_homepage else (a.homepage or HOMEPAGE))
+                code=a.code, homepage="" if a.no_homepage else (a.homepage or HOMEPAGE),
+                runtime=a.runtime, intents=("email",) if a.email_intent else ())
     out = os.path.abspath(os.path.expanduser(a.out))
     folder = os.path.join(out, r["name"])
-    os.makedirs(folder, exist_ok=True)
-    target = os.path.join(folder, "SKILL.md")
-    with open(target, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(r["text"])
-    print(f"✔ {target}  ({r['stats']['chars']} characters, {r['stats']['caps']} capabilities)")
+    for rel, text in r["files"].items():
+        dest = os.path.join(folder, *rel.split("/"))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+    if a.runtime == "run-js":  # GitHub Pages needs this empty file at the hosting root
+        open(os.path.join(out, ".nojekyll"), "a").close()
+    print(f"✔ {os.path.join(folder, 'SKILL.md')}  ({r['stats']['chars']} characters, {r['stats']['caps']} capabilities)")
+    for rel in r["files"]:
+        if rel != "SKILL.md":
+            print(f"✔ {os.path.join(folder, *rel.split('/'))}")
     for it in r["lint"]:
         sym = {"ok": "✔", "warn": "!", "error": "✘"}[it["level"]]
         print(f"  {sym} {it['msg']}")
@@ -104,7 +111,7 @@ def cmd_lint(a) -> int:
 def cmd_integrate(a) -> int:
     home = os.path.expanduser("~")
     done = 0
-    for d in (".agy", ".antigravity", ".gemini", ".claude", ".codex"):
+    for d in (".agy", ".antigravity", ".gemini", ".codex"):
         base = os.path.join(home, d)
         if os.path.isdir(base):
             target = os.path.join(base, "skills", "vtlolit3r")
@@ -114,7 +121,7 @@ def cmd_integrate(a) -> int:
             print("✔ " + target)
             done += 1
     if not done:
-        print("No AI tool detected (agy, gemini, claude, codex).")
+        print("No agent tool detected (agy, gemini, codex).")
     return 0
 
 
@@ -145,6 +152,9 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--lang", choices=["en", "fr"], default="en")
     c.add_argument("--budget", type=int, default=8000, help="target size in characters (0 = unlimited)")
     c.add_argument("--code", choices=["auto", "full", "short", "none"], default="auto", help="code appendices")
+    c.add_argument("--runtime", choices=["text", "run-js"], default="text",
+                   help="text: single SKILL.md; run-js: SKILL.md + scripts/index.html so python/js scripts run on the device")
+    c.add_argument("--email-intent", action="store_true", help="document the run_intent send_email action")
     c.add_argument("--homepage", help="URL shown in the skill manager")
     c.add_argument("--no-homepage", action="store_true")
     c.set_defaults(fn=cmd_convert)

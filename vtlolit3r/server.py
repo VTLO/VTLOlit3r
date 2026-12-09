@@ -2,18 +2,20 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import os
 import secrets
 import threading
 import webbrowser
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from . import __version__
 from .engine import convert
 from .guide import TERMINAL
-from .lint import lint
+from .lint import lint_package
 from .render import HOMEPAGE
 from .sources import SrcFile, from_text, group_units, make_file, read_path, read_zip, scan_global
 from .textutil import slugify
@@ -99,7 +101,7 @@ def make_handler(session: Session, token: str, stop: threading.Event):
                 fn = {
                     "/api/add": self._add, "/api/remove": self._remove, "/api/clear": self._clear,
                     "/api/convert": self._convert, "/api/lint": self._lint, "/api/save": self._save,
-                    "/api/quit": self._quit,
+                    "/api/quit": self._quit, "/api/zip": self._zip,
                 }.get(path)
                 if not fn:
                     return self._json({"error": "not found"}, 404)
@@ -117,7 +119,7 @@ def make_handler(session: Session, token: str, stop: threading.Event):
                 for name in sorted(os.listdir(p), key=str.lower):
                     full = os.path.join(p, name)
                     isdir = os.path.isdir(full)
-                    if name.startswith(".") and name not in (".agy", ".claude", ".gemini", ".codex", ".agents", ".agent", ".antigravity"):
+                    if name.startswith(".") and name not in (".agy", ".gemini", ".codex", ".agents", ".agent", ".antigravity"):
                         continue
                     entries.append({"name": name, "dir": isdir, "size": 0 if isdir else os.path.getsize(full)})
             except OSError as e:
@@ -163,7 +165,7 @@ def make_handler(session: Session, token: str, stop: threading.Event):
                     except Exception:
                         pass
                 if not added:
-                    raise ValueError("No skill found in the usual locations (~/.agy, ~/.claude, ~/.gemini, ~/.codex…)")
+                    raise ValueError("No skill found in the usual locations (~/.agy, ~/.gemini, ~/.codex…; add more with VTLOLIT3R_SCAN_DIRS)")
             else:
                 raise ValueError("Unknown source type")
             st = session.public()
@@ -184,10 +186,13 @@ def make_handler(session: Session, token: str, stop: threading.Event):
             return convert(units, exclude=d.get("exclude") or {}, name=d.get("name", ""),
                            description=d.get("description", ""), lang=d.get("lang", "en"),
                            budget=int(d.get("budget") or 0), code=d.get("code", "auto"),
-                           homepage=d.get("homepage", HOMEPAGE))
+                           homepage=d.get("homepage", HOMEPAGE), runtime=d.get("runtime", "text"),
+                           intents=tuple(d.get("intents") or ()))
 
         def _lint(self, d: dict) -> dict:
-            return {"lint": lint(d.get("text", ""), folder=d.get("name", ""), budget=int(d.get("budget") or 0))}
+            files = dict(d.get("files") or {})
+            files["SKILL.md"] = d.get("text", "")
+            return {"lint": lint_package(files, folder=d.get("name", ""), budget=int(d.get("budget") or 0))}
 
         def _save(self, d: dict) -> dict:
             name = slugify(d.get("name", ""))
@@ -196,11 +201,31 @@ def make_handler(session: Session, token: str, stop: threading.Event):
                 raise ValueError("Invalid content")
             out = os.path.abspath(os.path.expanduser(d.get("outdir") or DEFAULT_OUT))
             folder = os.path.join(out, name)
-            os.makedirs(folder, exist_ok=True)
-            target = os.path.join(folder, "SKILL.md")
-            with open(target, "w", encoding="utf-8", newline="\n") as fh:
-                fh.write(text)
-            return {"saved": target, "folder": folder}
+            files = dict(d.get("files") or {})
+            files["SKILL.md"] = text
+            for rel, content in files.items():
+                parts = [p for p in rel.split("/") if p and p != ".."]
+                if not parts or parts[-1].startswith("."):
+                    continue
+                dest = os.path.join(folder, *parts)
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with open(dest, "w", encoding="utf-8", newline="\n") as fh:
+                    fh.write(content)
+            if "scripts/index.html" in files:
+                open(os.path.join(out, ".nojekyll"), "a").close()
+            return {"saved": os.path.join(folder, "SKILL.md"), "folder": folder, "count": len(files)}
+
+        def _zip(self, d: dict) -> dict:
+            name = slugify(d.get("name", ""))
+            files = dict(d.get("files") or {})
+            files["SKILL.md"] = d.get("text", "")
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                for rel, content in files.items():
+                    parts = [p for p in rel.split("/") if p and p != ".."]
+                    if parts:
+                        z.writestr(name + "/" + "/".join(parts), content)
+            return {"b64": base64.b64encode(buf.getvalue()).decode(), "filename": name + ".zip"}
 
         def _quit(self, d: dict) -> dict:
             stop.set()

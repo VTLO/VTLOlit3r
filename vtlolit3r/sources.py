@@ -23,9 +23,11 @@ MAX_TOTAL = 40_000_000
 
 SCAN_DIRS = [
     "~/.agy/skills", "~/.antigravity/skills", "~/.agents/skills", "~/.gemini/skills",
-    "~/.gemini/antigravity/skills", "~/.claude/skills", "~/.codex/skills",
-    "./.agent/skills", "./.agents/skills", "./.claude/skills", "./.agy/skills",
+    "~/.gemini/antigravity/skills", "~/.codex/skills",
+    "./.agent/skills", "./.agents/skills", "./.agy/skills",
 ]
+# Extra folders to scan can be given with VTLOLIT3R_SCAN_DIRS (separated by os.pathsep).
+SCAN_DIRS += [d for d in os.environ.get("VTLOLIT3R_SCAN_DIRS", "").split(os.pathsep) if d]
 
 
 @dataclass
